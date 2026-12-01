@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v1.3</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v1.4</title>
   <style>
     :root {
       --bg-top: #0b1124;
@@ -102,21 +102,21 @@
     .telemetry-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px; color: #b7c8ee; background: rgba(0,0,0,0.35);
-      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 135px; overflow-y: auto;
+      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 150px; overflow-y: auto;
     }
     .status-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
       background: var(--sub); margin-right: 5px;
     }
-    .status-dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .status-dot.live { background: rgba(55, 214, 154, 1); box-shadow: 0 0 8px var(--ok); }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v1.3</h1>
-        <p>Bluefy 纯标准 128-bit UUID · FFE0/FFE1 · AE01 物理锁死</p>
+        <h1>X-02 极轨遥测控制台 v1.4</h1>
+        <p>串行防撞锁 · FFE2 通知唤醒 · FFE0/FFE1 专用</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
@@ -128,15 +128,12 @@
         <span id="keepaliveTag" style="color:var(--ok);font-size:11px;">待命</span>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <button class="btn primary" onclick="connectByPrefix()">① 按 SL/SVAKOM 前缀扫描 (首选)</button>
-        <button class="btn orange" onclick="connectAcceptAll()">② 全频道扫描 (纯128位UUID)</button>
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <input type="text" id="customNameInput" class="input-name" value="SL278H" placeholder="输入蓝牙名如 SL278H" />
-        <button class="btn" onclick="connectByExactName()">③ 按指定名称扫描</button>
+        <button class="btn primary" onclick="connectByPrefix()">① 按 SL/SVAKOM 前缀扫描</button>
+        <button class="btn orange" onclick="connectAcceptAll()">② 全频道扫描 (推荐)</button>
       </div>
       <div class="row">
-        <button class="btn danger" onclick="emergencyStop()">紧急制动 (立刻归零)</button>
+        <button class="btn" style="background:rgba(55,214,154,0.18);border-color:rgba(55,214,154,0.45);color:#37d69a;" onclick="manualTestPulse()">⚡ 点我实测：70% 强度持续 5 秒</button>
+        <button class="btn danger" onclick="emergencyStop()">紧急制动 (归零)</button>
       </div>
     </div>
 
@@ -170,7 +167,7 @@
         <input type="range" id="thrustSlider" min="0" max="100" value="0" oninput="onManualSlider(this.value)" />
       </div>
 
-      <div style="font-size:11px;color:var(--sub);margin-top:10px;">本地 250ms 步进动态波形引擎：</div>
+      <div style="font-size:11px;color:var(--sub);margin-top:10px;">本地步进动态波形引擎：</div>
       <div class="grid-3">
         <div class="chip active" id="w_manual" onclick="setWave('manual')">恒定输出</div>
         <div class="chip" id="w_wave" onclick="setWave('wave')">潮汐正弦</div>
@@ -184,7 +181,7 @@
     <!-- 4. 谐波频率模式 (CMD_VIBRATE 1-8) -->
     <div class="card">
       <div class="card-title">
-        <span>04 · 谐波共振花样 (CMD_VIBRATE · 1-8档)</span>
+        <span>04 · 谐波共振花样 (CMD_VIBRATE · 1-8档 · 强度5)</span>
         <span id="vibTag">当前: 0 (待机)</span>
       </div>
       <div class="grid-4">
@@ -202,7 +199,7 @@
     <!-- 5. 实时帧日志 -->
     <div class="card">
       <div class="card-title">
-        <span>05 · 遥测数据帧日志 (FFE1 通道)</span>
+        <span>05 · 遥测数据帧日志 (FFE1 写入 & FFE2 回执)</span>
         <span onclick="clearLog()" style="cursor:pointer;color:var(--accent-blue);">清空</span>
       </div>
       <div class="telemetry-box" id="logBox"></div>
@@ -210,16 +207,24 @@
   </div>
 
   <script>
-    // ⚠️ Bluefy 核心铁律：optionalServices 严禁传入 0xffe0 整数（会直接抛错 code: 2），必须纯 128-bit 小写字符串！
     const UUID_FFE0 = '0000ffe0-0000-1000-8000-00805f9b34fb';
     const UUID_FFE1 = '0000ffe1-0000-1000-8000-00805f9b34fb';
+    const UUID_FFE2 = '0000ffe2-0000-1000-8000-00805f9b34fb';
 
     let bleDevice = null;
     let ffe1Char = null;
+    let ffe2Char = null;
     let isConnected = false;
 
+    // 串行写入队列（防止 Bluefy 并发 GATT 操作丢包）
+    let writing = false;
+    let pendingPacket = null;
+    let pendingSilent = true;
+
+    // 当前维持的续命指令（精确对齐 bridge.py: current_cmd 每 1.3s 重发一次）
+    let activeCommandPacket = null;
     let currentPercent = 0;
-    let basePercent = 40;
+    let basePercent = 50;
     let currentVibMode = 0;
     let currentWave = 'manual';
     let waveTick = 0;
@@ -232,7 +237,7 @@
     function log(msg) {
       const box = document.getElementById('logBox');
       const now = new Date().toTimeString().split(' ')[0];
-      box.innerHTML = `[${now}] ${msg}<br/>` + box.innerHTML.slice(0, 2400);
+      box.innerHTML = `[${now}] ${msg}<br/>` + box.innerHTML.slice(0, 2600);
     }
     function clearLog() { document.getElementById('logBox').innerHTML = ''; }
 
@@ -240,6 +245,7 @@
       return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
     }
 
+    // [0x55, 0x04, 0x00, 0x00, 0x01, intensity(0-255), 0xAA]
     function buildScalePacket(percent) {
       const p = Math.max(0, Math.min(100, Math.round(percent)));
       if (p === 0) {
@@ -249,31 +255,58 @@
       return new Uint8Array([0x55, 0x04, 0x00, 0x00, 0x01, byteVal, 0xAA]);
     }
 
-    function buildVibratePacket(mode) {
+    // 精确对齐 bridge.py: cmd_vibrate(mode, level) -> [0x55, 0x03, 0x00, 0x00, mode(1-8), level(1-5), 0x00]
+    function buildVibratePacket(mode, level = 4) {
       const m = Math.max(1, Math.min(8, Math.round(mode)));
-      return new Uint8Array([0x55, 0x03, 0x00, 0x00, 0x01, m, 0x00]);
+      const lv = Math.max(1, Math.min(5, Math.round(level)));
+      return new Uint8Array([0x55, 0x03, 0x00, 0x00, m, lv, 0x00]);
     }
 
-    async function writeFFE1(packet, silent = false) {
-      if (!isConnected || !ffe1Char) return;
-      try {
-        if (ffe1Char.writeValueWithoutResponse) {
-          await ffe1Char.writeValueWithoutResponse(packet);
-        } else {
-          await ffe1Char.writeValue(packet);
+    function queueWrite(packet, silent = false) {
+      pendingPacket = packet;
+      if (!silent) pendingSilent = false;
+      pumpWrite();
+    }
+
+    async function pumpWrite() {
+      if (writing) return;
+      if (!isConnected || !ffe1Char) {
+        if (!pendingSilent) {
+          log('⚠️ 尚未连接蓝牙设备！请先点上方「①或②扫描」连上 SL278H');
+          pendingSilent = true;
         }
-        if (!silent) log(`TX FFE1 -> ${toHex(packet)}`);
-      } catch (e) {
-        try {
-          await ffe1Char.writeValue(packet);
-          if (!silent) log(`TX FFE1( fallback ) -> ${toHex(packet)}`);
-        } catch (e2) {
-          log(`写入异常: ${e2 && e2.message ? e2.message : JSON.stringify(e2)}`);
-        }
+        pendingPacket = null;
+        return;
       }
+      writing = true;
+      while (pendingPacket && isConnected && ffe1Char) {
+        const pkt = pendingPacket;
+        const silent = pendingSilent;
+        pendingPacket = null;
+        pendingSilent = true;
+        try {
+          const props = ffe1Char.properties || {};
+          if (props.writeWithoutResponse && ffe1Char.writeValueWithoutResponse) {
+            await ffe1Char.writeValueWithoutResponse(pkt);
+          } else if (ffe1Char.writeValueWithoutResponse) {
+            await ffe1Char.writeValueWithoutResponse(pkt);
+          } else {
+            await ffe1Char.writeValue(pkt);
+          }
+          if (!silent) log(`TX FFE1 -> ${toHex(pkt)}`);
+        } catch (e) {
+          try {
+            await ffe1Char.writeValue(pkt);
+            if (!silent) log(`TX FFE1(withResp) -> ${toHex(pkt)}`);
+          } catch (e2) {
+            log(`❌ 写入失败: ${e2 && e2.message ? e2.message : JSON.stringify(e2)}`);
+          }
+        }
+        await new Promise(r => setTimeout(r, 40));
+      }
+      writing = false;
     }
 
-    // 方式①：按 SL / SVAKOM 前缀扫描（Bluefy 最稳模式，与 bobo-bridge 一致）
     async function connectByPrefix() {
       await doRequestDevice({
         filters: [
@@ -285,42 +318,50 @@
       }, '按 SL/SVAKOM 前缀');
     }
 
-    // 方式②：全频道扫描（仅传纯字符串 UUID_FFE0）
     async function connectAcceptAll() {
       await doRequestDevice({
         acceptAllDevices: true,
         optionalServices: [UUID_FFE0]
-      }, '全频道 acceptAllDevices');
-    }
-
-    // 方式③：按输入框里的精确前缀扫描
-    async function connectByExactName() {
-      const prefix = (document.getElementById('customNameInput').value || 'SL').trim();
-      await doRequestDevice({
-        filters: [{ namePrefix: prefix }],
-        optionalServices: [UUID_FFE0]
-      }, `按名称前缀 [${prefix}]`);
+      }, '全频道扫描');
     }
 
     async function doRequestDevice(options, label) {
       if (!navigator.bluetooth) {
-        log('错误: 当前环境无 navigator.bluetooth，请确认在 Bluefy 顶层窗口打开！');
+        log('错误: 当前环境无 navigator.bluetooth，请确认在 Bluefy 打开！');
         return;
       }
       try {
         log(`正在发起 BLE 扫描 (${label})...`);
         bleDevice = await navigator.bluetooth.requestDevice(options);
         bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-        log(`已选中设备: ${bleDevice.name || bleDevice.id || 'SL278H'}，正在挂载 GATT...`);
+        log(`已选中: ${bleDevice.name || bleDevice.id || 'SL278H'}，正在连接 GATT...`);
 
         const server = await bleDevice.gatt.connect();
-        log('GATT 已连接，正在点名获取 FFE0 服务...');
+        log('GATT 已连接，正在获取 FFE0 服务...');
         const service = await server.getPrimaryService(UUID_FFE0);
 
-        log('FFE0 服务已就绪，正在获取 FFE1 控制特征...');
+        log('正在获取 FFE1 写入特征...');
         ffe1Char = await service.getCharacteristic(UUID_FFE1);
+        const p = ffe1Char.properties || {};
+        log(`FFE1 就绪 (write=${!!p.write}, writeWithoutResp=${!!p.writeWithoutResponse})`);
 
-        // 开启 Bluefy 防熄屏
+        // 严格对齐 bridge.py: 开启 FFE2 startNotifications 激活设备状态机
+        try {
+          ffe2Char = await service.getCharacteristic(UUID_FFE2);
+          await ffe2Char.startNotifications();
+          let rxCount = 0;
+          ffe2Char.addEventListener('characteristicvaluechanged', (ev) => {
+            rxCount++;
+            if (rxCount <= 3) {
+              const val = new Uint8Array(ev.target.value.buffer);
+              log(`RX FFE2 心跳回执 -> ${toHex(val)}`);
+            }
+          });
+          log('FFE2 通知监听已激活 ✓');
+        } catch (ne) {
+          log(`FFE2 通知跳过: ${ne && ne.message ? ne.message : ne}`);
+        }
+
         try {
           if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
             await navigator.bluetooth.setScreenDimEnabled(false);
@@ -331,7 +372,13 @@
         const badge = document.getElementById('bleBadge');
         badge.textContent = `已连接: ${bleDevice.name || 'SL278H'}`;
         badge.className = 'badge connected';
-        log('✅ FFE1 控制通道挂载成功！1.3s 保活看门狗已激活。');
+        log('✅ 蓝牙链路完全就绪！如刚才已有云端指令，将立即执行，或点「⚡点我实测」测试！');
+
+        // 如果连上之前已经有云端指令进来，连上瞬间立刻补发激活！
+        if (activeCommandPacket) {
+          log('⚡ 正在向设备补发当前激活指令...');
+          queueWrite(activeCommandPacket, false);
+        }
       } catch (err) {
         const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '未知错误';
         log(`连接未完成 (${label}): ${errStr}`);
@@ -341,15 +388,30 @@
     function onDisconnected() {
       isConnected = false;
       ffe1Char = null;
+      ffe2Char = null;
       const badge = document.getElementById('bleBadge');
       badge.textContent = 'BLE 已断开';
       badge.className = 'badge';
-      log('警告：蓝牙连接已断开，请点击重新连接。');
+      log('⚠️ 蓝牙连接已断开，请点击上方按钮重新连接。');
+    }
+
+    // 一键本地实测按钮（模仿 test.py 的 55 04 00 00 01 B4 AA）
+    function manualTestPulse() {
+      if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
+      currentWave = 'manual';
+      setWaveUI('manual');
+      log('▶ 启动本地实测: 70% 强度 (55 04 00 00 01 B4 AA)，持续 5 秒...');
+      applyThrust(70, false);
+      autoStopTimer = setTimeout(() => {
+        log('⏹ 5 秒实测结束，自动归零');
+        emergencyStop();
+      }, 5000);
     }
 
     function onManualSlider(val) {
       const v = parseInt(val, 10) || 0;
       basePercent = v;
+      currentVibMode = 0;
       if (currentWave === 'manual') {
         applyThrust(v, false);
       }
@@ -361,15 +423,11 @@
       document.getElementById('thrustSlider').value = currentPercent;
       document.getElementById('thrustLabel').textContent = `${currentPercent}% (0x${byteVal.toString(16).padStart(2, '0').toUpperCase()})`;
       const pkt = buildScalePacket(currentPercent);
-      writeFFE1(pkt, silent);
+      activeCommandPacket = (currentPercent > 0) ? pkt : null;
+      queueWrite(pkt, silent);
     }
 
-    function setWave(w, maxLevel = null) {
-      currentWave = w;
-      waveTick = 0;
-      if (maxLevel !== null) basePercent = maxLevel;
-      else if (basePercent < 15 && w !== 'manual') basePercent = 55;
-
+    function setWaveUI(w) {
       ['manual', 'wave', 'climb', 'tease', 'pulse', 'storm'].forEach(k => {
         const el = document.getElementById('w_' + k);
         if (el) el.className = (k === w) ? 'chip active' : 'chip';
@@ -379,68 +437,90 @@
         tease: '寸止急停', pulse: '高频脉冲', storm: '深空乱流'
       };
       document.getElementById('waveTag').textContent = names[w] || w;
-      log(`切换波形引擎 -> ${names[w] || w} (基准峰值 ${basePercent}%)`);
+    }
+
+    function setWave(w, maxLevel = null) {
+      currentWave = w;
+      currentVibMode = 0;
+      waveTick = 0;
+      if (maxLevel !== null) basePercent = maxLevel;
+      else if (basePercent < 20 && w !== 'manual') basePercent = 60;
+      setWaveUI(w);
+      log(`切换波形引擎 -> ${w} (峰值 ${basePercent}%)`);
       if (w === 'manual') applyThrust(basePercent, false);
     }
 
-    function setVibrateMode(m) {
+    // 切换振动花样 1-8（修复参数1=mode, 参数2=level(1-5)，且不再与 CMD_SCALE 混发）
+    function setVibrateMode(m, lv = 4) {
+      currentWave = 'manual';
+      setWaveUI('manual');
       currentVibMode = m;
       for (let i = 1; i <= 8; i++) {
         const el = document.getElementById('m_' + i);
         if (el) el.className = (i === m) ? 'chip active' : 'chip';
       }
-      document.getElementById('vibTag').textContent = `当前: 花样 ${m}`;
-      const pkt = buildVibratePacket(m);
-      writeFFE1(pkt, false);
+      document.getElementById('vibTag').textContent = `当前: 花样 ${m} (强度${lv})`;
+      const pkt = buildVibratePacket(m, lv);
+      activeCommandPacket = pkt;
+      queueWrite(pkt, false);
     }
 
     function emergencyStop() {
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
       basePercent = 0;
+      currentPercent = 0;
       currentVibMode = 0;
-      setWave('manual', 0);
+      activeCommandPacket = null;
+      setWaveUI('manual');
       for (let i = 1; i <= 8; i++) {
         const el = document.getElementById('m_' + i);
         if (el) el.className = 'chip';
       }
+      document.getElementById('thrustSlider').value = 0;
+      document.getElementById('thrustLabel').textContent = '0% (0x00)';
       document.getElementById('vibTag').textContent = '当前: 0 (已急停)';
       const pkt = buildScalePacket(0);
-      writeFFE1(pkt, false);
-      log('!!! 已触发紧急制动，所有通道归零 !!!');
+      queueWrite(pkt, false);
+      log('⏹ 已触发紧急制动，所有通道归零');
     }
 
+    // 500ms 本地动态波形步进器（防 BLE 信道拥塞）
     setInterval(() => {
       if (currentWave === 'manual') return;
       waveTick++;
-      const peak = Math.max(20, basePercent);
+      const peak = Math.max(25, basePercent);
       let nextP = 0;
 
       if (currentWave === 'wave') {
-        const s = (Math.sin((waveTick / 24) * Math.PI * 2) + 1) / 2;
-        nextP = Math.round(15 + s * (peak - 15));
+        const s = (Math.sin((waveTick / 12) * Math.PI * 2) + 1) / 2;
+        nextP = Math.round(20 + s * (peak - 20));
       } else if (currentWave === 'climb') {
-        const step = (waveTick % 32) / 32;
-        nextP = Math.round(15 + step * (peak - 15));
+        const step = (waveTick % 16) / 16;
+        nextP = Math.round(20 + step * (peak - 20));
       } else if (currentWave === 'tease') {
-        const phase = waveTick % 28;
-        if (phase < 14) nextP = Math.round(20 + (phase / 14) * (peak - 20));
-        else if (phase < 20) nextP = peak;
+        const phase = waveTick % 14;
+        if (phase < 7) nextP = Math.round(25 + (phase / 7) * (peak - 25));
+        else if (phase < 10) nextP = peak;
         else nextP = 0;
       } else if (currentWave === 'pulse') {
-        nextP = (waveTick % 4 < 2) ? peak : Math.round(peak * 0.22);
+        nextP = (waveTick % 2 === 0) ? peak : Math.round(peak * 0.25);
       } else if (currentWave === 'storm') {
-        nextP = Math.round(20 + Math.random() * (peak - 15));
+        nextP = Math.round(25 + Math.random() * (peak - 20));
       }
       applyThrust(nextP, true);
-    }, 250);
+    }, 500);
 
+    // 1.3s 硬件续命看门狗（对齐 bridge.py: 每 1.5s 内重发 activeCommandPacket）
     setInterval(() => {
-      if (!isConnected || !ffe1Char) return;
-      if (currentPercent > 0) {
-        const pkt = buildScalePacket(currentPercent);
-        writeFFE1(pkt, true);
-        document.getElementById('keepaliveTag').textContent = `保活中 (${currentPercent}%)`;
+      if (!isConnected || !ffe1Char) {
+        document.getElementById('keepaliveTag').textContent = '未连接';
+        return;
+      }
+      if (activeCommandPacket) {
+        queueWrite(activeCommandPacket, true);
+        document.getElementById('keepaliveTag').textContent =
+          currentVibMode > 0 ? `保活中 (花样${currentVibMode})` : `保活中 (${currentPercent}%)`;
       } else {
         document.getElementById('keepaliveTag').textContent = '待命 (0%)';
       }
@@ -485,9 +565,9 @@
           document.getElementById('cloudMsg').textContent =
             `最新指令序号: #${cmd.seq} | 推力: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 花样: ${cmd.m || 0}`;
 
-          if (isFirstLoad && cmd.t === 0) return;
+          if (isFirstLoad && cmd.t === 0 && (!cmd.m || cmd.m === 0)) return;
 
-          log(`收到云端指令 #${cmd.seq}: 推力=${cmd.t}% 波形=${cmd.w} 花样=${cmd.m} 时长=${cmd.sec || '持续'}s`);
+          log(`📨 收到云端指令 #${cmd.seq}: 推力=${cmd.t}% 波形=${cmd.w} 花样=${cmd.m} 时长=${cmd.sec || '持续'}s`);
 
           if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
 
@@ -496,20 +576,20 @@
             return;
           }
 
-          if (cmd.w && cmd.w !== 'manual') {
-            setWave(cmd.w, cmd.t || 55);
+          // 严格对齐 bridge.py：花样模式(CMD_VIBRATE) 与 推力/波形模式(CMD_SCALE) 二选一独立维持，不互相打断！
+          if (cmd.m && cmd.m >= 1 && cmd.m <= 8 && (!cmd.w || cmd.w === 'manual')) {
+            const lv = cmd.t ? Math.max(1, Math.min(5, Math.round((cmd.t / 100) * 5))) : 4;
+            setVibrateMode(cmd.m, lv);
+          } else if (cmd.w && cmd.w !== 'manual') {
+            setWave(cmd.w, cmd.t || 60);
           } else if (typeof cmd.t === 'number') {
             setWave('manual', cmd.t);
             applyThrust(cmd.t, false);
           }
 
-          if (cmd.m && cmd.m >= 1 && cmd.m <= 8) {
-            setTimeout(() => setVibrateMode(cmd.m), 180);
-          }
-
           if (cmd.sec && cmd.sec > 0) {
             autoStopTimer = setTimeout(() => {
-              log(`定时 ${cmd.sec}s 结束，自动归零待命`);
+              log(`⏱ 定时 ${cmd.sec}s 结束，自动归零待命`);
               emergencyStop();
             }, cmd.sec * 1000);
           }
