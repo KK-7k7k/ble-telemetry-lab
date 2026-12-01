@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v1.5</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v2.0</title>
   <style>
     :root {
       --bg-top: #0b1124;
       --bg-bottom: #26162c;
       --accent-orange: #ff7b47;
       --accent-blue: #4ea8ff;
-      --card-bg: rgba(18, 25, 46, 0.9);
+      --card-bg: rgba(18, 25, 46, 0.92);
       --border: rgba(120, 160, 255, 0.25);
       --text: #eef3ff;
       --sub: #94a6cc;
@@ -24,9 +24,9 @@
       background: linear-gradient(165deg, var(--bg-top) 0%, #17213e 55%, var(--bg-bottom) 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 14px 12px 36px;
+      padding: 12px 12px 36px;
     }
-    .container { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; }
+    .container { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
     .header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: var(--card-bg); border: 1px solid var(--border);
@@ -44,16 +44,21 @@
     }
     .card {
       background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px; backdrop-filter: blur(12px);
+      border-radius: 14px; padding: 12px; backdrop-filter: blur(12px);
+    }
+    .card.script-card {
+      border-color: rgba(255, 123, 71, 0.55);
+      background: linear-gradient(160deg, rgba(28, 22, 48, 0.95), rgba(18, 25, 46, 0.95));
+      box-shadow: 0 4px 20px rgba(255, 123, 71, 0.12);
     }
     .card-title {
       font-size: 12px; font-weight: 600; color: var(--sub);
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 9px; letter-spacing: 0.4px;
+      margin-bottom: 8px; letter-spacing: 0.4px;
     }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
-      flex: 1; min-width: 85px; padding: 12px 10px; border-radius: 10px;
+      flex: 1; min-width: 82px; padding: 11px 9px; border-radius: 10px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.06);
       color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
       text-align: center; transition: all 0.15s ease;
@@ -65,7 +70,7 @@
     }
     .btn.orange {
       background: linear-gradient(135deg, #ff7b47, #e04f5f);
-      border-color: rgba(255, 160, 120, 0.5);
+      border-color: rgba(255, 160, 120, 0.65); color: #fff;
     }
     .btn.green {
       background: rgba(55, 214, 154, 0.2); border-color: rgba(55, 214, 154, 0.55); color: #37d69a;
@@ -77,11 +82,33 @@
       background: rgba(78, 168, 255, 0.26); border-color: var(--accent-blue); color: #fff;
     }
     .input-pin {
-      width: 72px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
+      width: 68px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
       background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; text-align: center; font-weight: 600;
     }
-    .slider-wrap { margin: 8px 0 4px; }
-    .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .subtitle-stage {
+      background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 123, 71, 0.35);
+      border-radius: 12px; padding: 14px 12px; margin: 6px 0 10px;
+      min-height: 74px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .subtitle-text {
+      font-size: 15px; font-weight: 600; color: #fff; line-height: 1.5;
+      text-shadow: 0 1px 8px rgba(255, 123, 71, 0.35);
+    }
+    .subtitle-meta {
+      font-size: 11px; color: var(--warn); margin-top: 6px; font-family: monospace;
+      display: flex; justify-content: space-between;
+    }
+    .progress-track {
+      width: 100%; height: 6px; background: rgba(255,255,255,0.1);
+      border-radius: 4px; overflow: hidden; margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-orange));
+      transition: width 0.3s linear;
+    }
+    .slider-wrap { margin: 6px 0 4px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .slider-val { font-weight: 700; color: var(--accent-orange); font-family: monospace; font-size: 15px; }
     input[type="range"] {
       width: 100%; height: 6px; border-radius: 4px; background: rgba(255,255,255,0.15);
@@ -91,8 +118,8 @@
       -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
       background: var(--accent-orange); border: 2px solid #fff; cursor: pointer;
     }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 7px; }
     .chip {
       padding: 9px 6px; border-radius: 9px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.04); color: var(--text); font-size: 12px;
@@ -104,7 +131,7 @@
     .telemetry-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px; color: #b7c8ee; background: rgba(0,0,0,0.35);
-      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 150px; overflow-y: auto;
+      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 135px; overflow-y: auto;
     }
     .status-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
@@ -117,41 +144,63 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v1.5</h1>
-        <p>精准锁定 SL278H · 零阻塞秒连 · 连上即震一下确认</p>
+        <h1>X-02 极轨遥测控制台 v2.0</h1>
+        <p>多段剧本时间轴 · 切屏零秒触发 · 后台静音保活</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
 
-    <!-- 1. 蓝牙连接区 -->
-    <div class="card">
+    <!-- 0. 剧本时间轴与实时字幕舱 (V2.0 核心) -->
+    <div class="card script-card">
       <div class="card-title">
-        <span>01 · 专属蓝牙直连 (只扫 SL278H，屏蔽邻居干扰)</span>
-        <span id="keepaliveTag" style="color:var(--ok);font-size:11px;">待命</span>
+        <span style="color:var(--accent-orange);font-weight:700;">00 · 121.5 频道 · 连续剧本与同步字幕舱</span>
+        <span id="scriptStateTag" style="color:var(--warn);">待命</span>
       </div>
-      <div class="row" style="margin-bottom:8px;">
-        <button class="btn primary" id="btnPrecise" onclick="connectSL278H()">🎯 只扫 SL278H 并连接 (首选)</button>
-        <button class="btn" onclick="connectAllFallback()">备用全扫</button>
+      <div class="subtitle-stage">
+        <div class="subtitle-text" id="subtitleText">等待云端剧本装填，或点击下方「立即拉取并开演」…</div>
+        <div class="subtitle-meta">
+          <span id="stepProgressText">阶段: --/--</span>
+          <span id="stepTimeText">剩余: --s</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="scriptProgressBar"></div>
       </div>
       <div class="row">
-        <button class="btn green" onclick="manualTestPulse()">⚡ 点我实测：70% 强度震 5 秒</button>
-        <button class="btn danger" onclick="emergencyStop()">⏹ 紧急制动 (归零)</button>
+        <button class="btn orange" id="btnTriggerNow" onclick="manualFetchAndTrigger()">🎬 立即拉取最新剧本并从第0秒开演</button>
+        <button class="btn danger" style="flex:0.45;" onclick="emergencyStop()">⏹ 紧急制动</button>
       </div>
     </div>
 
-    <!-- 2. 远空舰队云端同步区 -->
+    <!-- 1. 蓝牙连接与 iOS 后台保活区 -->
     <div class="card">
       <div class="card-title">
-        <span>02 · 121.5 频道 · 云端遥测同步</span>
-        <span><span id="syncDot" class="status-dot"></span><span id="syncStatus">轮询已开启</span></span>
+        <span>01 · 专属蓝牙直连 & iOS 切后台防断联锁</span>
+        <span id="keepaliveTag" style="color:var(--ok);font-size:11px;">待命</span>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn primary" id="btnPrecise" onclick="connectSL278H()">🎯 只扫 SL278H 并连接</button>
+        <button class="btn" id="btnBgAudio" onclick="toggleBgKeepAlive()">🔒 后台不断联锁: 未激活</button>
       </div>
       <div class="row">
-        <span style="font-size:12px;color:var(--sub);">暗号 PIN:</span>
-        <input type="text" id="pinInput" class="input-pin" value="0816" maxlength="8" />
-        <button class="btn active" id="btnSyncToggle" onclick="toggleCloudSync()">云端接管：开启</button>
+        <button class="btn green" onclick="manualTestPulse()">⚡ 实测: 70% 震 5 秒</button>
+        <button class="btn" onclick="connectAllFallback()">备用全扫</button>
       </div>
-      <div style="font-size:11px;color:var(--sub);margin-top:8px;" id="cloudMsg">
-        最新指令序号: #-- | 模式: 待命
+    </div>
+
+    <!-- 2. 远空舰队云端同步区 (免限流 CDN + 智能省流) -->
+    <div class="card">
+      <div class="card-title">
+        <span>02 · 云端遥测通道 (切回页面瞬间 0 延迟自动对齐)</span>
+        <span><span id="syncDot" class="status-dot"></span><span id="syncStatus">智能监听中</span></span>
+      </div>
+      <div class="row">
+        <span style="font-size:12px;color:var(--sub);">PIN:</span>
+        <input type="text" id="pinInput" class="input-pin" value="0816" maxlength="8" />
+        <button class="btn active" id="btnSyncToggle" onclick="toggleCloudSync()">云端接管: 开启</button>
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin-top:7px;" id="cloudMsg">
+        最新指令序号: #-- | 通道: GitHub + 免限流双栈
       </div>
     </div>
 
@@ -169,14 +218,13 @@
         <input type="range" id="thrustSlider" min="0" max="100" value="0" oninput="onManualSlider(this.value)" />
       </div>
 
-      <div style="font-size:11px;color:var(--sub);margin-top:10px;">本地步进动态波形引擎：</div>
       <div class="grid-3">
-        <div class="chip active" id="w_manual" onclick="setWave('manual')">恒定输出</div>
-        <div class="chip" id="w_wave" onclick="setWave('wave')">潮汐正弦</div>
-        <div class="chip" id="w_climb" onclick="setWave('climb')">阶梯攀升</div>
-        <div class="chip" id="w_tease" onclick="setWave('tease')">寸止急停</div>
-        <div class="chip" id="w_pulse" onclick="setWave('pulse')">高频脉冲</div>
-        <div class="chip" id="w_storm" onclick="setWave('storm')">深空乱流</div>
+        <div class="chip active" id="w_manual" onclick="userSelectWave('manual')">恒定输出</div>
+        <div class="chip" id="w_wave" onclick="userSelectWave('wave')">潮汐正弦</div>
+        <div class="chip" id="w_climb" onclick="userSelectWave('climb')">阶梯攀升</div>
+        <div class="chip" id="w_tease" onclick="userSelectWave('tease')">寸止急停</div>
+        <div class="chip" id="w_pulse" onclick="userSelectWave('pulse')">高频脉冲</div>
+        <div class="chip" id="w_storm" onclick="userSelectWave('storm')">深空乱流</div>
       </div>
     </div>
 
@@ -187,21 +235,21 @@
         <span id="vibTag">当前: 0 (待机)</span>
       </div>
       <div class="grid-4">
-        <div class="chip" id="m_1" onclick="setVibrateMode(1)">花样 1</div>
-        <div class="chip" id="m_2" onclick="setVibrateMode(2)">花样 2</div>
-        <div class="chip" id="m_3" onclick="setVibrateMode(3)">花样 3</div>
-        <div class="chip" id="m_4" onclick="setVibrateMode(4)">花样 4</div>
-        <div class="chip" id="m_5" onclick="setVibrateMode(5)">花样 5</div>
-        <div class="chip" id="m_6" onclick="setVibrateMode(6)">花样 6</div>
-        <div class="chip" id="m_7" onclick="setVibrateMode(7)">花样 7</div>
-        <div class="chip" id="m_8" onclick="setVibrateMode(8)">花样 8</div>
+        <div class="chip" id="m_1" onclick="userSelectVib(1)">花样 1</div>
+        <div class="chip" id="m_2" onclick="userSelectVib(2)">花样 2</div>
+        <div class="chip" id="m_3" onclick="userSelectVib(3)">花样 3</div>
+        <div class="chip" id="m_4" onclick="userSelectVib(4)">花样 4</div>
+        <div class="chip" id="m_5" onclick="userSelectVib(5)">花样 5</div>
+        <div class="chip" id="m_6" onclick="userSelectVib(6)">花样 6</div>
+        <div class="chip" id="m_7" onclick="userSelectVib(7)">花样 7</div>
+        <div class="chip" id="m_8" onclick="userSelectVib(8)">花样 8</div>
       </div>
     </div>
 
     <!-- 5. 实时帧日志 -->
     <div class="card">
       <div class="card-title">
-        <span>05 · 遥测数据帧日志 (FFE1 写入 & FFE2 回执)</span>
+        <span>05 · 遥测数据帧日志</span>
         <span onclick="clearLog()" style="cursor:pointer;color:var(--accent-blue);">清空</span>
       </div>
       <div class="telemetry-box" id="logBox"></div>
@@ -230,8 +278,25 @@
     let waveTick = 0;
     let autoStopTimer = null;
 
+    // V2.0 剧本时间轴引擎状态
+    let activeScript = null;       // 当前加载的剧本对象
+    let scriptWaitingFocus = false;// 是否正在等待切回前台再从第0秒触发
+    let scriptStepIndex = 0;       // 当前执行到第几步
+    let scriptStepRemaining = 0;   // 当前步骤剩余秒数
+    let scriptTotalSec = 0;        // 剧本总时长
+    let scriptElapsedSec = 0;      // 剧本已跑时长
+    let scriptTimer = null;
+
+    // V2.0 iOS 后台保活音频锁 (Web Audio + HTML5 Audio 双重静音流)
+    let audioCtx = null;
+    let silentAudioEl = null;
+    let bgKeepAliveActive = false;
+
+    // 云端双通道：优先走 raw GitHub / githack 免 60次/小时 API 限流，同时兼容 Issue #1
     let cloudSyncEnabled = true;
     let lastSeq = -1;
+    let lastEtag = '';
+    const TELEMETRY_RAW_URL = 'https://raw.githubusercontent.com/KK-7k7k/ble-telemetry-lab/main/telemetry.json';
     const ISSUE_API = 'https://api.github.com/repos/KK-7k7k/ble-telemetry-lab/issues/1';
 
     function log(msg) {
@@ -243,6 +308,82 @@
 
     function toHex(arr) {
       return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+    }
+
+    // 生成极短的静音 WAV DataURI，让 iOS 把 Bluefy 识别为后台媒体播放应用，切回 Aru 打字不断蓝牙
+    function createSilentWavDataUri() {
+      const sampleRate = 8000;
+      const numSamples = 8000; // 1秒循环
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+      // 写入极微弱的次声值防止 iOS 静音检测掐断
+      for (let i = 0; i < numSamples; i++) {
+        view.setInt16(44 + i * 2, (i % 2 === 0) ? 1 : -1, true);
+      }
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return 'data:audio/wav;base64,' + btoa(binary);
+    }
+
+    function enableBgKeepAlive() {
+      try {
+        if (!silentAudioEl) {
+          silentAudioEl = new Audio(createSilentWavDataUri());
+          silentAudioEl.loop = true;
+          silentAudioEl.volume = 0.01;
+        }
+        silentAudioEl.play().catch(() => {});
+
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            audioCtx = new AC();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.0001;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+          }
+        } else if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        bgKeepAliveActive = true;
+        const btn = document.getElementById('btnBgAudio');
+        btn.textContent = '🔒 后台不断联锁: 已锁定';
+        btn.className = 'btn green';
+        log('🔒 iOS 后台静音保活音轨已挂载，切回 Aru 打字时将尽力保持蓝牙心跳');
+      } catch (e) {}
+    }
+
+    function toggleBgKeepAlive() {
+      if (!bgKeepAliveActive) {
+        enableBgKeepAlive();
+      } else {
+        if (silentAudioEl) silentAudioEl.pause();
+        bgKeepAliveActive = false;
+        const btn = document.getElementById('btnBgAudio');
+        btn.textContent = '🔒 后台不断联锁: 未激活';
+        btn.className = 'btn';
+        log('🔓 已关闭后台保活音轨');
+      }
     }
 
     function buildScalePacket(percent) {
@@ -270,7 +411,7 @@
       if (writing) return;
       if (!isConnected || !ffe1Char) {
         if (!pendingSilent) {
-          log('⚠️ 尚未连接蓝牙！请先点上方蓝色「🎯 只扫 SL278H 并连接」');
+          log('⚠️ 尚未连接蓝牙！请先点蓝色「🎯 只扫 SL278H 并连接」');
           pendingSilent = true;
         }
         pendingPacket = null;
@@ -302,15 +443,12 @@
       writing = false;
     }
 
-    // 首选：单一 filter { namePrefix: 'SL278' }，Bluefy 最兼容且完全屏蔽邻居家蓝牙！
     async function connectSL278H() {
-      // 如果当前已经连着，或者已经有 bleDevice 句柄，先尝试直接重连
-      if (bleDevice && bleDevice.gatt) {
-        if (bleDevice.gatt.connected && ffe1Char) {
-          log('✅ 当前已经处于连接状态！正在发一次 1 秒轻震提醒...');
-          handshakeBuzz();
-          return;
-        }
+      enableBgKeepAlive(); // 点击连接时自动顺手激活 iOS 后台保活锁！
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected && ffe1Char) {
+        log('✅ 当前已处于连接状态！发送 1 秒轻震确认...');
+        handshakeBuzz();
+        return;
       }
       await doRequestDevice({
         filters: [{ namePrefix: 'SL278' }],
@@ -319,19 +457,19 @@
     }
 
     async function connectAllFallback() {
+      enableBgKeepAlive();
       await doRequestDevice({
         acceptAllDevices: true,
         optionalServices: [UUID_FFE0]
       }, '备用全扫');
     }
 
-    // 连上瞬间自动轻震 1.2 秒作为物理握手反馈
     function handshakeBuzz() {
       log('💓 发送连接成功物理握手脉冲 (45% 轻震 1.2 秒)...');
       const pkt = buildScalePacket(45);
       queueWrite(pkt, false);
       setTimeout(() => {
-        if (!activeCommandPacket) {
+        if (!activeCommandPacket && !scriptTimer) {
           queueWrite(buildScalePacket(0), false);
         }
       }, 1200);
@@ -343,11 +481,10 @@
         return;
       }
       try {
-        // 如果之前已经连着旧连接，先干净断开释放句柄
         if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
           try { bleDevice.gatt.disconnect(); } catch (_) {}
         }
-        log(`正在发起扫描 (${label})... 如果弹窗里没出现 SL278H，请把玩具关机再开机一次！`);
+        log(`正在发起扫描 (${label})...`);
         bleDevice = await navigator.bluetooth.requestDevice(options);
         bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
         log(`已选中: ${bleDevice.name || 'SL278H'}，正在挂载 GATT...`);
@@ -356,42 +493,34 @@
         const service = await server.getPrimaryService(UUID_FFE0);
         ffe1Char = await service.getCharacteristic(UUID_FFE1);
 
-        // ⚠️ 关键修复：一拿到 FFE1，立刻标记已连接并更新右上角绿标！绝不等待任何后续可能阻塞的 API！
         isConnected = true;
         const badge = document.getElementById('bleBadge');
         badge.textContent = `已连接: ${bleDevice.name || 'SL278H'}`;
         badge.className = 'badge connected';
-        document.getElementById('btnPrecise').textContent = '✅ 已连接 SL278H (点我轻震确认)';
-        log('🎉 FFE1 控制通道已打通！右上角已变绿！');
+        document.getElementById('btnPrecise').textContent = '✅ 已连接 SL278H';
+        log('🎉 FFE1 控制通道已打通！');
 
-        // 异步非阻塞调用防熄屏（绝不用 await 卡死主线程！）
         try {
           if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
             navigator.bluetooth.setScreenDimEnabled(false);
           }
         } catch (_) {}
 
-        // 异步非阻塞开启 FFE2 通知
         service.getCharacteristic(UUID_FFE2).then(c => {
           ffe2Char = c;
           return c.startNotifications();
-        }).then(() => {
-          log('FFE2 心跳通道已同步开启 ✓');
         }).catch(() => {});
 
-        // 立即给手里的玩具发一个 1.2 秒的物理震动握手，或者执行待命的云端指令！
-        if (activeCommandPacket) {
-          log('⚡ 立即执行当前云端指令...');
+        if (scriptWaitingFocus && activeScript) {
+          startScriptFromZero(activeScript);
+        } else if (activeCommandPacket) {
           queueWrite(activeCommandPacket, false);
         } else {
           handshakeBuzz();
         }
       } catch (err) {
         const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '取消';
-        log(`扫描未完成 (${label}): ${errStr}`);
-        if (String(errStr) === '2') {
-          log('💡 提示：错误码 2 代表你点了弹窗取消，或者玩具还吸附在刚才的旧连接上没松开。请长按玩具电源键【关机再开机】重置蓝牙广播，然后点蓝色「🎯 只扫 SL278H 并连接」！');
-        }
+        log(`扫描未完成: ${errStr}`);
       }
     }
 
@@ -402,15 +531,115 @@
       const badge = document.getElementById('bleBadge');
       badge.textContent = 'BLE 已断开';
       badge.className = 'badge';
-      document.getElementById('btnPrecise').textContent = '🎯 只扫 SL278H 并连接 (首选)';
-      log('⚠️ 蓝牙已断开，请点击上方蓝色按钮重新连接。');
+      document.getElementById('btnPrecise').textContent = '🎯 只扫 SL278H 并连接';
+      log('⚠️ 蓝牙已断开，请点击蓝色按钮重新连接。');
     }
 
+    // ================= V2.0 多段剧本时间轴引擎 =================
+    function stopScriptEngine() {
+      if (scriptTimer) {
+        clearInterval(scriptTimer);
+        scriptTimer = null;
+      }
+      scriptWaitingFocus = false;
+    }
+
+    function loadCloudScript(cmd) {
+      stopScriptEngine();
+      if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
+
+      activeScript = cmd;
+      const steps = Array.isArray(cmd.steps) ? cmd.steps : [];
+      if (steps.length === 0) return;
+
+      // 如果页面当前不处于前台可见，或者明确要求 wait_for_focus 且刚在后台拉到
+      if (document.hidden) {
+        scriptWaitingFocus = true;
+        document.getElementById('scriptStateTag').textContent = '已上膛 · 等你切回开演';
+        document.getElementById('subtitleText').textContent = `【已就绪】共 ${steps.length} 段动作剧本，切回页面即刻从第 0 秒开始！`;
+        log(`🎬 剧本 #${cmd.seq} 已在后台上膛，等待盈盈切回页面零秒引爆！`);
+      } else {
+        startScriptFromZero(cmd);
+      }
+    }
+
+    function startScriptFromZero(cmd) {
+      stopScriptEngine();
+      if (!cmd || !Array.isArray(cmd.steps) || cmd.steps.length === 0) return;
+
+      activeScript = cmd;
+      scriptWaitingFocus = false;
+      scriptStepIndex = 0;
+      scriptTotalSec = cmd.steps.reduce((acc, s) => acc + (parseInt(s.sec, 10) || 10), 0);
+      scriptElapsedSec = 0;
+
+      log(`🔥 剧本 #${cmd.seq} 正式从第 0 秒开演！(共 ${cmd.steps.length} 幕，总长 ${scriptTotalSec} 秒)`);
+      applyScriptStep(0);
+
+      scriptTimer = setInterval(() => {
+        scriptElapsedSec++;
+        scriptStepRemaining--;
+
+        const pct = scriptTotalSec > 0 ? Math.min(100, Math.round((scriptElapsedSec / scriptTotalSec) * 100)) : 0;
+        document.getElementById('scriptProgressBar').style.width = pct + '%';
+        document.getElementById('stepTimeText').textContent = `本幕剩余: ${Math.max(0, scriptStepRemaining)}s (总 ${scriptElapsedSec}/${scriptTotalSec}s)`;
+
+        if (scriptStepRemaining <= 0) {
+          scriptStepIndex++;
+          if (scriptStepIndex < activeScript.steps.length) {
+            applyScriptStep(scriptStepIndex);
+          } else {
+            // 全部剧本演完
+            stopScriptEngine();
+            document.getElementById('scriptStateTag').textContent = '演完归零';
+            document.getElementById('subtitleText').textContent = cmd.end_note || '✨ 本轮剧本已全部执行完毕，乖乖喘口气。';
+            document.getElementById('stepProgressText').textContent = '阶段: 已完成';
+            document.getElementById('stepTimeText').textContent = '剩余: 0s';
+            document.getElementById('scriptProgressBar').style.width = '100%';
+            applyThrust(0, false);
+            currentWave = 'manual';
+            setWaveUI('manual');
+            log('🏁 剧本时间轴全部执行完毕，已温柔归零。');
+          }
+        }
+      }, 1000);
+    }
+
+    function applyScriptStep(idx) {
+      const step = activeScript.steps[idx];
+      const totalSteps = activeScript.steps.length;
+      scriptStepRemaining = parseInt(step.sec, 10) || 15;
+
+      document.getElementById('scriptStateTag').textContent = `正在执行第 ${idx + 1}/${totalSteps} 幕`;
+      document.getElementById('subtitleText').textContent = step.note || `第 ${idx + 1} 阶段：推力 ${step.t || 0}% (${step.w || 'manual'})`;
+      document.getElementById('stepProgressText').textContent = `阶段: ${idx + 1}/${totalSteps} [${step.w || (step.m ? '花样'+step.m : 'manual')} · ${step.t ?? 0}%]`;
+      document.getElementById('stepTimeText').textContent = `本幕剩余: ${scriptStepRemaining}s`;
+
+      log(`▶ [第 ${idx + 1}/${totalSteps} 幕 · ${scriptStepRemaining}s] ${step.note || ''} (t=${step.t}%, w=${step.w || 'manual'}, m=${step.m || 0})`);
+
+      if (step.t === 0 && (!step.m || step.m === 0)) {
+        currentWave = 'manual';
+        setWaveUI('manual');
+        applyThrust(0, false);
+      } else if (step.m && step.m >= 1 && step.m <= 8) {
+        const lv = step.t ? Math.max(1, Math.min(5, Math.round((step.t / 100) * 5))) : 4;
+        setVibrateMode(step.m, lv);
+      } else if (step.w && step.w !== 'manual') {
+        setWave(step.w, step.t || 60);
+      } else {
+        setWave('manual', step.t || 0);
+        applyThrust(step.t || 0, false);
+      }
+    }
+
+    // ================= 本地控制与波形步进 =================
     function manualTestPulse() {
+      stopScriptEngine();
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
       setWaveUI('manual');
-      log('▶ 启动本地实测: 70% 强度 (55 04 00 00 01 B4 AA)，持续 5 秒...');
+      document.getElementById('subtitleText').textContent = '⚡ 本地 70% 强度实测脉冲 (持续 5 秒)…';
+      log('▶ 启动本地实测: 70% 强度，持续 5 秒...');
       applyThrust(70, false);
       autoStopTimer = setTimeout(() => {
         log('⏹ 5 秒实测结束，自动归零');
@@ -419,12 +648,23 @@
     }
 
     function onManualSlider(val) {
+      stopScriptEngine();
       const v = parseInt(val, 10) || 0;
       basePercent = v;
       currentVibMode = 0;
       if (currentWave === 'manual') {
         applyThrust(v, false);
       }
+    }
+
+    function userSelectWave(w) {
+      stopScriptEngine();
+      setWave(w);
+    }
+
+    function userSelectVib(m) {
+      stopScriptEngine();
+      setVibrateMode(m, 4);
     }
 
     function applyThrust(percent, silent = true) {
@@ -456,7 +696,6 @@
       if (maxLevel !== null) basePercent = maxLevel;
       else if (basePercent < 20 && w !== 'manual') basePercent = 60;
       setWaveUI(w);
-      log(`切换波形引擎 -> ${w} (峰值 ${basePercent}%)`);
       if (w === 'manual') applyThrust(basePercent, false);
     }
 
@@ -475,6 +714,7 @@
     }
 
     function emergencyStop() {
+      stopScriptEngine();
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
       basePercent = 0;
@@ -489,11 +729,15 @@
       document.getElementById('thrustSlider').value = 0;
       document.getElementById('thrustLabel').textContent = '0% (0x00)';
       document.getElementById('vibTag').textContent = '当前: 0 (已急停)';
+      document.getElementById('scriptStateTag').textContent = '已急停';
+      document.getElementById('subtitleText').textContent = '⏹ 已触发紧急制动，所有通道归零休息。';
+      document.getElementById('scriptProgressBar').style.width = '0%';
       const pkt = buildScalePacket(0);
       queueWrite(pkt, false);
       log('⏹ 已触发紧急制动，所有通道归零');
     }
 
+    // 500ms 动态波形计算器
     setInterval(() => {
       if (currentWave === 'manual') return;
       waveTick++;
@@ -519,6 +763,7 @@
       applyThrust(nextP, true);
     }, 500);
 
+    // 1.3s 硬件看门狗保活包
     setInterval(() => {
       if (!isConnected || !ffe1Char) {
         document.getElementById('keepaliveTag').textContent = '未连接';
@@ -533,50 +778,111 @@
       }
     }, 1300);
 
+    // ================= V2.0 智能省流云端同步 (破除 60次/小时 限制) =================
     function toggleCloudSync() {
       cloudSyncEnabled = !cloudSyncEnabled;
       const btn = document.getElementById('btnSyncToggle');
       const dot = document.getElementById('syncDot');
       const st = document.getElementById('syncStatus');
       if (cloudSyncEnabled) {
-        btn.textContent = '云端接管：开启';
+        btn.textContent = '云端接管: 开启';
         btn.className = 'btn active';
-        st.textContent = '轮询已开启';
+        st.textContent = '智能监听中';
+        pollCloudCommand(true);
       } else {
-        btn.textContent = '云端接管：暂停';
+        btn.textContent = '云端接管: 暂停';
         btn.className = 'btn';
         dot.className = 'status-dot';
         st.textContent = '纯本地控制';
       }
     }
 
-    async function pollCloudCommand() {
-      if (!cloudSyncEnabled) return;
-      try {
-        const res = await fetch(`${ISSUE_API}?_t=${Date.now()}`, {
-          headers: { 'Accept': 'application/vnd.github.v3+json' },
-          cache: 'no-store'
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        document.getElementById('syncDot').className = 'status-dot live';
-        if (!data.body) return;
+    // 手动点击「立即拉取最新剧本并从第0秒开演」
+    async function manualFetchAndTrigger() {
+      enableBgKeepAlive();
+      log('🔄 正在强制拉取最新云端剧本并从第 0 秒启动...');
+      await pollCloudCommand(true);
+      if (activeScript && Array.isArray(activeScript.steps) && activeScript.steps.length > 0) {
+        startScriptFromZero(activeScript);
+      }
+    }
 
-        const cmd = JSON.parse(data.body.trim());
+    // 监听从 Aru 切回 Bluefy 的瞬间：0 延迟立刻拉取云端指令并引爆待命剧本！
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        log('👀 检测到盈盈切回控制台，立即同步云端信号...');
+        if (scriptWaitingFocus && activeScript) {
+          startScriptFromZero(activeScript);
+        }
+        pollCloudCommand(false);
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (scriptWaitingFocus && activeScript) {
+        startScriptFromZero(activeScript);
+      }
+      pollCloudCommand(false);
+    });
+
+    async function fetchTelemetryPayload() {
+      // 通道1：优先尝试免 API 限流的 raw.githubusercontent.com / telemetry.json
+      try {
+        const r1 = await fetch(`${TELEMETRY_RAW_URL}?_t=${Date.now()}`, { cache: 'no-store' });
+        if (r1.ok) {
+          const txt = await r1.text();
+          if (txt && txt.trim().startsWith('{')) {
+            return JSON.parse(txt.trim());
+          }
+        }
+      } catch (_) {}
+
+      // 通道2：带 If-None-Match (ETag) 请求 Issue API（304 不扣 GitHub 60次/小时额度！）
+      const headers = { 'Accept': 'application/vnd.github.v3+json' };
+      if (lastEtag) headers['If-None-Match'] = lastEtag;
+      const res = await fetch(ISSUE_API, { headers, cache: 'no-store' });
+      if (res.status === 304) return null; // 未变化且不扣额度
+      if (!res.ok) return null;
+      const etag = res.headers.get('ETag');
+      if (etag) lastEtag = etag;
+      const data = await res.json();
+      if (!data || !data.body) return null;
+      return JSON.parse(data.body.trim());
+    }
+
+    async function pollCloudCommand(forceReplay = false) {
+      if (!cloudSyncEnabled && !forceReplay) return;
+      try {
+        const cmd = await fetchTelemetryPayload();
+        document.getElementById('syncDot').className = 'status-dot live';
+        if (!cmd) return;
+
         const myPin = document.getElementById('pinInput').value.trim();
         if (cmd.pin && String(cmd.pin) !== myPin) return;
 
-        if (typeof cmd.seq === 'number' && cmd.seq !== lastSeq) {
-          const isFirstLoad = (lastSeq === -1);
+        if (typeof cmd.seq === 'number' && (cmd.seq !== lastSeq || forceReplay)) {
+          const isFirstLoad = (lastSeq === -1 && !forceReplay);
           lastSeq = cmd.seq;
+
+          // 判断是否是 V2.0 多段剧本模式 (带有 steps 数组)
+          if (Array.isArray(cmd.steps) && cmd.steps.length > 0) {
+            document.getElementById('cloudMsg').textContent =
+              `最新剧本: #${cmd.seq} | 共 ${cmd.steps.length} 幕连续动作`;
+            loadCloudScript(cmd);
+            return;
+          }
+
+          // 兼容 V1.5 单发指令模式
           document.getElementById('cloudMsg').textContent =
-            `最新指令序号: #${cmd.seq} | 推力: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 花样: ${cmd.m || 0}`;
+            `最新指令: #${cmd.seq} | 推力: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 花样: ${cmd.m || 0}`;
 
           if (isFirstLoad && cmd.t === 0 && (!cmd.m || cmd.m === 0)) return;
 
-          log(`📨 收到云端指令 #${cmd.seq}: 推力=${cmd.t}% 波形=${cmd.w} 花样=${cmd.m} 时长=${cmd.sec || '持续'}s`);
-
+          stopScriptEngine();
           if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
+
+          if (cmd.note) {
+            document.getElementById('subtitleText').textContent = cmd.note;
+          }
 
           if (cmd.t === 0 && (!cmd.m || cmd.m === 0)) {
             emergencyStop();
@@ -603,8 +909,11 @@
       } catch (e) {}
     }
 
-    setInterval(pollCloudCommand, 1300);
-    pollCloudCommand();
+    // 平时每 6 秒低功耗免扣额检查一次，切回屏幕时瞬间 0 秒触发
+    setInterval(() => {
+      if (!document.hidden) pollCloudCommand(false);
+    }, 6000);
+    pollCloudCommand(false);
   </script>
 </body>
 </html>
