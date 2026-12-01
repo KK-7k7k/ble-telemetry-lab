@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v1.2</title>
   <style>
     :root {
       --bg-top: #0b1124;
       --bg-bottom: #26162c;
       --accent-orange: #ff7b47;
       --accent-blue: #4ea8ff;
-      --card-bg: rgba(18, 25, 46, 0.82);
-      --border: rgba(120, 160, 255, 0.22);
+      --card-bg: rgba(18, 25, 46, 0.85);
+      --border: rgba(120, 160, 255, 0.24);
       --text: #eef3ff;
       --sub: #94a6cc;
       --ok: #37d69a;
@@ -24,33 +24,33 @@
       background: linear-gradient(165deg, var(--bg-top) 0%, #17213e 55%, var(--bg-bottom) 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 36px;
+      padding: 14px 12px 36px;
     }
-    .container { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .container { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; }
     .header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 14px; backdrop-filter: blur(12px);
     }
-    .title-group h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; }
+    .title-group h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
     .title-group p { font-size: 11px; color: var(--sub); margin-top: 2px; }
     .badge {
       font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px;
-      background: rgba(255,255,255,0.08); color: var(--sub);
+      background: rgba(255,255,255,0.08); color: var(--sub); white-space: nowrap;
     }
     .badge.connected { background: rgba(55, 214, 154, 0.18); color: var(--ok); border: 1px solid rgba(55, 214, 154, 0.4); }
     .card {
       background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; backdrop-filter: blur(12px);
+      border-radius: 14px; padding: 13px; backdrop-filter: blur(12px);
     }
     .card-title {
       font-size: 12px; font-weight: 600; color: var(--sub);
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 9px; letter-spacing: 0.4px;
     }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
-      flex: 1; min-width: 90px; padding: 11px 12px; border-radius: 10px;
+      flex: 1; min-width: 85px; padding: 11px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.06);
       color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
       text-align: center; transition: all 0.15s ease;
@@ -71,10 +71,10 @@
       background: rgba(78, 168, 255, 0.26); border-color: var(--accent-blue); color: #fff;
     }
     .input-pin {
-      width: 78px; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      width: 72px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
       background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; text-align: center; font-weight: 600;
     }
-    .slider-wrap { margin: 10px 0 4px; }
+    .slider-wrap { margin: 8px 0 4px; }
     .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
     .slider-val { font-weight: 700; color: var(--accent-orange); font-family: monospace; font-size: 15px; }
     input[type="range"] {
@@ -98,7 +98,7 @@
     .telemetry-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px; color: #b7c8ee; background: rgba(0,0,0,0.35);
-      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 110px; overflow-y: auto;
+      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 120px; overflow-y: auto;
     }
     .status-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
@@ -111,8 +111,8 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测与谐波控制台</h1>
-        <p>GATT FFE0/FFE1 · 1.5s 保活看门狗 · AE01 硬件物理锁死</p>
+        <h1>X-02 极轨遥测控制台 v1.2</h1>
+        <p>直连模式 · FFE0/FFE1 专用 · AE01 硬件物理锁死</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
@@ -120,12 +120,15 @@
     <!-- 1. 蓝牙连接区 -->
     <div class="card">
       <div class="card-title">
-        <span>01 · 近场蓝牙链路 (Web BLE)</span>
+        <span>01 · 近场蓝牙链路 (Bluefy Web BLE)</span>
         <span id="keepaliveTag" style="color:var(--ok);font-size:11px;">待命</span>
       </div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn primary" id="btnConnectAll" onclick="connectBLE(true)">全频道扫描 (推荐)</button>
+        <button class="btn" id="btnConnectFilter" onclick="connectBLE(false)">按 SL 前缀扫描</button>
+      </div>
       <div class="row">
-        <button class="btn primary" id="btnConnect" onclick="connectBLE()">扫描并连接设备</button>
-        <button class="btn danger" onclick="emergencyStop()">紧急制动 (归零)</button>
+        <button class="btn danger" onclick="emergencyStop()">紧急制动 (立刻归零)</button>
       </div>
     </div>
 
@@ -133,10 +136,10 @@
     <div class="card">
       <div class="card-title">
         <span>02 · 121.5 频道 · 云端遥测同步</span>
-        <span><span id="syncDot" class="status-dot"></span><span id="syncStatus">轮询已开启 (1.2s)</span></span>
+        <span><span id="syncDot" class="status-dot"></span><span id="syncStatus">轮询已开启</span></span>
       </div>
       <div class="row">
-        <span style="font-size:12px;color:var(--sub);">校验暗号 PIN:</span>
+        <span style="font-size:12px;color:var(--sub);">暗号 PIN:</span>
         <input type="text" id="pinInput" class="input-pin" value="0816" maxlength="8" />
         <button class="btn active" id="btnSyncToggle" onclick="toggleCloudSync()">云端接管：开启</button>
       </div>
@@ -191,7 +194,7 @@
     <!-- 5. 实时帧日志 -->
     <div class="card">
       <div class="card-title">
-        <span>05 · 遥测数据帧日志 (FFE1 Write-Without-Response)</span>
+        <span>05 · 遥测数据帧日志 (FFE1 通道)</span>
         <span onclick="clearLog()" style="cursor:pointer;color:var(--accent-blue);">清空</span>
       </div>
       <div class="telemetry-box" id="logBox"></div>
@@ -199,26 +202,21 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 硬件协议常量（严格锁死 FFE0 / FFE1，物理级禁止访问 AE00 / AE01 OTA 通道）
-    // =========================================================================
-    const SERVICE_FFE0 = 0xffe0;
-    const CHAR_FFE1 = 0xffe1;
-    const CHAR_FFE2 = 0xffe2;
+    // Bluefy 兼容标准 128-bit UUID 与 16-bit UUID
+    const UUID_FFE0 = '0000ffe0-0000-1000-8000-00805f9b34fb';
+    const UUID_FFE1 = '0000ffe1-0000-1000-8000-00805f9b34fb';
 
     let bleDevice = null;
     let ffe1Char = null;
     let isConnected = false;
 
-    // 当前运行状态
-    let currentPercent = 0;       // 0 - 100
-    let basePercent = 40;         // 动态波形基准峰值
-    let currentVibMode = 0;       // 0 - 8
-    let currentWave = 'manual';   // manual | wave | climb | tease | pulse | storm
+    let currentPercent = 0;
+    let basePercent = 40;
+    let currentVibMode = 0;
+    let currentWave = 'manual';
     let waveTick = 0;
     let autoStopTimer = null;
 
-    // 云端轮询状态
     let cloudSyncEnabled = true;
     let lastSeq = -1;
     const ISSUE_API = 'https://api.github.com/repos/KK-7k7k/ble-telemetry-lab/issues/1';
@@ -226,7 +224,7 @@
     function log(msg) {
       const box = document.getElementById('logBox');
       const now = new Date().toTimeString().split(' ')[0];
-      box.innerHTML = `[${now}] ${msg}<br/>` + box.innerHTML.slice(0, 1800);
+      box.innerHTML = `[${now}] ${msg}<br/>` + box.innerHTML.slice(0, 2200);
     }
     function clearLog() { document.getElementById('logBox').innerHTML = ''; }
 
@@ -234,7 +232,6 @@
       return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
     }
 
-    // 构造 CMD_SCALE (0x04): [0x55, 0x04, 0x00, 0x00, active(0/1), level(0-255), 0xAA]
     function buildScalePacket(percent) {
       const p = Math.max(0, Math.min(100, Math.round(percent)));
       if (p === 0) {
@@ -244,13 +241,11 @@
       return new Uint8Array([0x55, 0x04, 0x00, 0x00, 0x01, byteVal, 0xAA]);
     }
 
-    // 构造 CMD_VIBRATE (0x03): [0x55, 0x03, 0x00, 0x00, 0x01, mode(1-8), 0x00]
     function buildVibratePacket(mode) {
       const m = Math.max(1, Math.min(8, Math.round(mode)));
       return new Uint8Array([0x55, 0x03, 0x00, 0x00, 0x01, m, 0x00]);
     }
 
-    // 写入 FFE1
     async function writeFFE1(packet, silent = false) {
       if (!isConnected || !ffe1Char) return;
       try {
@@ -261,42 +256,64 @@
         }
         if (!silent) log(`TX FFE1 -> ${toHex(packet)}`);
       } catch (e) {
-        log(`写入异常: ${e.message}`);
+        log(`写入异常: ${e && e.message ? e.message : JSON.stringify(e)}`);
       }
     }
 
-    // 扫描并连接蓝牙设备
-    async function connectBLE() {
+    async function connectBLE(acceptAll = true) {
       if (!navigator.bluetooth) {
-        alert('当前浏览器不支持 Web Bluetooth，请使用 Bluefy 浏览器打开本页！');
+        log('错误: 当前环境无 navigator.bluetooth，请确认在 Bluefy 顶层窗口打开（勿用 htmlpreview iframe 嵌套）！');
+        alert('请使用直连地址在 Bluefy 打开，不要通过 htmlpreview 嵌套！');
         return;
       }
       try {
-        log('正在发起 BLE 扫描 (仅请求 FFE0 控制服务)...');
-        bleDevice = await navigator.bluetooth.requestDevice({
-          filters: [
-            { namePrefix: 'SL' },
-            { namePrefix: 'SVAKOM' },
-            { services: [SERVICE_FFE0] }
-          ],
-          optionalServices: [SERVICE_FFE0]
-        });
+        let options;
+        if (acceptAll) {
+          log('正在发起全频道 BLE 扫描 (acceptAllDevices)... 请在弹窗中选择 SL278H');
+          options = {
+            acceptAllDevices: true,
+            optionalServices: [UUID_FFE0, 0xffe0]
+          };
+        } else {
+          log('正在按 SL / SVAKOM 前缀扫描 BLE 设备...');
+          options = {
+            filters: [{ namePrefix: 'SL' }, { namePrefix: 'SVAKOM' }],
+            optionalServices: [UUID_FFE0, 0xffe0]
+          };
+        }
 
+        bleDevice = await navigator.bluetooth.requestDevice(options);
         bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-        log(`已选中设备: ${bleDevice.name || 'SL278H'}，正在挂载 GATT...`);
+        log(`已选中设备: ${bleDevice.name || bleDevice.id || 'SL278H'}，正在连接 GATT...`);
 
         const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_FFE0);
-        ffe1Char = await service.getCharacteristic(CHAR_FFE1);
+        log('GATT 已连接，正在读取 FFE0 服务...');
+
+        let service = null;
+        try {
+          service = await server.getPrimaryService(UUID_FFE0);
+        } catch (e1) {
+          service = await server.getPrimaryService(0xffe0);
+        }
+
+        log('FFE0 服务已就绪，正在获取 FFE1 控制特征...');
+        try {
+          ffe1Char = await service.getCharacteristic(UUID_FFE1);
+        } catch (e2) {
+          ffe1Char = await service.getCharacteristic(0xffe1);
+        }
 
         isConnected = true;
         const badge = document.getElementById('bleBadge');
         badge.textContent = `已连接: ${bleDevice.name || 'SL278H'}`;
         badge.className = 'badge connected';
-        document.getElementById('btnConnect').textContent = '重新连接设备';
-        log('FFE1 控制通道挂载成功！1.5s 保活看门狗已激活。');
+        log('✅ FFE1 控制通道挂载成功！1.3s 保活看门狗已激活。');
       } catch (err) {
-        log(`连接取消或失败: ${err.message}`);
+        const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '弹窗被阻拦或取消';
+        log(`连接未完成: ${errStr}`);
+        if (window.self !== window.top) {
+          log('⚠️ 检测到当前处于 iframe 嵌套页(htmlpreview)，Bluefy 会拦截 iframe 蓝牙弹窗！请改用 githack 直连网址。');
+        }
       }
     }
 
@@ -309,7 +326,6 @@
       log('警告：蓝牙连接已断开，请点击重新连接。');
     }
 
-    // 手动滑块调节
     function onManualSlider(val) {
       const v = parseInt(val, 10) || 0;
       basePercent = v;
@@ -318,7 +334,6 @@
       }
     }
 
-    // 应用推力百分比
     function applyThrust(percent, silent = true) {
       currentPercent = Math.max(0, Math.min(100, Math.round(percent)));
       const byteVal = currentPercent === 0 ? 0 : Math.round((currentPercent / 100) * 255);
@@ -328,7 +343,6 @@
       writeFFE1(pkt, silent);
     }
 
-    // 切换本地波形引擎
     function setWave(w, maxLevel = null) {
       currentWave = w;
       waveTick = 0;
@@ -348,7 +362,6 @@
       if (w === 'manual') applyThrust(basePercent, false);
     }
 
-    // 切换振动花样 1-8
     function setVibrateMode(m) {
       currentVibMode = m;
       for (let i = 1; i <= 8; i++) {
@@ -360,7 +373,6 @@
       writeFFE1(pkt, false);
     }
 
-    // 紧急制动
     function emergencyStop() {
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
@@ -377,7 +389,6 @@
       log('!!! 已触发紧急制动，所有通道归零 !!!');
     }
 
-    // 250ms 本地动态波形步进器
     setInterval(() => {
       if (currentWave === 'manual') return;
       waveTick++;
@@ -385,30 +396,24 @@
       let nextP = 0;
 
       if (currentWave === 'wave') {
-        // 6秒一个周期的正弦潮汐 (24 ticks)
         const s = (Math.sin((waveTick / 24) * Math.PI * 2) + 1) / 2;
         nextP = Math.round(15 + s * (peak - 15));
       } else if (currentWave === 'climb') {
-        // 阶梯攀升：每 4 ticks 升一级，到顶后跌落重来
         const step = (waveTick % 32) / 32;
         nextP = Math.round(15 + step * (peak - 15));
       } else if (currentWave === 'tease') {
-        // 寸止急停：爬升到峰值维持1.5秒，突然归零停2秒
         const phase = waveTick % 28;
         if (phase < 14) nextP = Math.round(20 + (phase / 14) * (peak - 20));
         else if (phase < 20) nextP = peak;
         else nextP = 0;
       } else if (currentWave === 'pulse') {
-        // 高频脉冲：强弱交替
         nextP = (waveTick % 4 < 2) ? peak : Math.round(peak * 0.22);
       } else if (currentWave === 'storm') {
-        // 深空乱流：随机变频突袭
         nextP = Math.round(20 + Math.random() * (peak - 15));
       }
       applyThrust(nextP, true);
     }, 250);
 
-    // 1.3s 硬件续命看门狗（SL278H 超过 1.5s 无指令会自动停机，必须持续喂狗）
     setInterval(() => {
       if (!isConnected || !ffe1Char) return;
       if (currentPercent > 0) {
@@ -420,7 +425,6 @@
       }
     }, 1300);
 
-    // 云端遥测轮询（读取 GitHub Issue #1 最新 JSON 指令）
     function toggleCloudSync() {
       cloudSyncEnabled = !cloudSyncEnabled;
       const btn = document.getElementById('btnSyncToggle');
@@ -429,12 +433,12 @@
       if (cloudSyncEnabled) {
         btn.textContent = '云端接管：开启';
         btn.className = 'btn active';
-        st.textContent = '轮询已开启 (1.2s)';
+        st.textContent = '轮询已开启';
       } else {
         btn.textContent = '云端接管：暂停';
         btn.className = 'btn';
         dot.className = 'status-dot';
-        st.textContent = '已切换纯本地控制';
+        st.textContent = '纯本地控制';
       }
     }
 
@@ -460,7 +464,6 @@
           document.getElementById('cloudMsg').textContent =
             `最新指令序号: #${cmd.seq} | 推力: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 花样: ${cmd.m || 0}`;
 
-          // 首次打开网页时若指令超过60秒，不盲目触发旧指令
           if (isFirstLoad && cmd.t === 0) return;
 
           log(`收到云端指令 #${cmd.seq}: 推力=${cmd.t}% 波形=${cmd.w} 花样=${cmd.m} 时长=${cmd.sec || '持续'}s`);
@@ -490,9 +493,7 @@
             }, cmd.sec * 1000);
           }
         }
-      } catch (e) {
-        // 静默容错
-      }
+      } catch (e) {}
     }
 
     setInterval(pollCloudCommand, 1300);
