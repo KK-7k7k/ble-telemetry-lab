@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v1.4</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v1.5</title>
   <style>
     :root {
       --bg-top: #0b1124;
       --bg-bottom: #26162c;
       --accent-orange: #ff7b47;
       --accent-blue: #4ea8ff;
-      --card-bg: rgba(18, 25, 46, 0.88);
+      --card-bg: rgba(18, 25, 46, 0.9);
       --border: rgba(120, 160, 255, 0.25);
       --text: #eef3ff;
       --sub: #94a6cc;
@@ -35,10 +35,13 @@
     .title-group h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
     .title-group p { font-size: 11px; color: var(--sub); margin-top: 2px; }
     .badge {
-      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 99px;
       background: rgba(255,255,255,0.08); color: var(--sub); white-space: nowrap;
     }
-    .badge.connected { background: rgba(55, 214, 154, 0.18); color: var(--ok); border: 1px solid rgba(55, 214, 154, 0.4); }
+    .badge.connected {
+      background: rgba(55, 214, 154, 0.22); color: var(--ok);
+      border: 1px solid rgba(55, 214, 154, 0.6); box-shadow: 0 0 10px rgba(55, 214, 154, 0.25);
+    }
     .card {
       background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 14px; padding: 13px; backdrop-filter: blur(12px);
@@ -50,7 +53,7 @@
     }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
-      flex: 1; min-width: 85px; padding: 11px 10px; border-radius: 10px;
+      flex: 1; min-width: 85px; padding: 12px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.06);
       color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
       text-align: center; transition: all 0.15s ease;
@@ -58,11 +61,14 @@
     .btn:active { transform: scale(0.97); }
     .btn.primary {
       background: linear-gradient(135deg, #3a7bd5, #5a63e8);
-      border-color: rgba(120, 175, 255, 0.45);
+      border-color: rgba(120, 175, 255, 0.5);
     }
     .btn.orange {
       background: linear-gradient(135deg, #ff7b47, #e04f5f);
       border-color: rgba(255, 160, 120, 0.5);
+    }
+    .btn.green {
+      background: rgba(55, 214, 154, 0.2); border-color: rgba(55, 214, 154, 0.55); color: #37d69a;
     }
     .btn.danger {
       background: rgba(255, 79, 100, 0.22); border-color: rgba(255, 79, 100, 0.55); color: #ff8997;
@@ -73,10 +79,6 @@
     .input-pin {
       width: 72px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
       background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; text-align: center; font-weight: 600;
-    }
-    .input-name {
-      flex: 1; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; font-weight: 600;
     }
     .slider-wrap { margin: 8px 0 4px; }
     .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
@@ -115,8 +117,8 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v1.4</h1>
-        <p>串行防撞锁 · FFE2 通知唤醒 · FFE0/FFE1 专用</p>
+        <h1>X-02 极轨遥测控制台 v1.5</h1>
+        <p>精准锁定 SL278H · 零阻塞秒连 · 连上即震一下确认</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
@@ -124,16 +126,16 @@
     <!-- 1. 蓝牙连接区 -->
     <div class="card">
       <div class="card-title">
-        <span>01 · 近场蓝牙链路 (Bluefy Web BLE)</span>
+        <span>01 · 专属蓝牙直连 (只扫 SL278H，屏蔽邻居干扰)</span>
         <span id="keepaliveTag" style="color:var(--ok);font-size:11px;">待命</span>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <button class="btn primary" onclick="connectByPrefix()">① 按 SL/SVAKOM 前缀扫描</button>
-        <button class="btn orange" onclick="connectAcceptAll()">② 全频道扫描 (推荐)</button>
+        <button class="btn primary" id="btnPrecise" onclick="connectSL278H()">🎯 只扫 SL278H 并连接 (首选)</button>
+        <button class="btn" onclick="connectAllFallback()">备用全扫</button>
       </div>
       <div class="row">
-        <button class="btn" style="background:rgba(55,214,154,0.18);border-color:rgba(55,214,154,0.45);color:#37d69a;" onclick="manualTestPulse()">⚡ 点我实测：70% 强度持续 5 秒</button>
-        <button class="btn danger" onclick="emergencyStop()">紧急制动 (归零)</button>
+        <button class="btn green" onclick="manualTestPulse()">⚡ 点我实测：70% 强度震 5 秒</button>
+        <button class="btn danger" onclick="emergencyStop()">⏹ 紧急制动 (归零)</button>
       </div>
     </div>
 
@@ -181,7 +183,7 @@
     <!-- 4. 谐波频率模式 (CMD_VIBRATE 1-8) -->
     <div class="card">
       <div class="card-title">
-        <span>04 · 谐波共振花样 (CMD_VIBRATE · 1-8档 · 强度5)</span>
+        <span>04 · 谐波共振花样 (CMD_VIBRATE · 1-8档)</span>
         <span id="vibTag">当前: 0 (待机)</span>
       </div>
       <div class="grid-4">
@@ -216,12 +218,10 @@
     let ffe2Char = null;
     let isConnected = false;
 
-    // 串行写入队列（防止 Bluefy 并发 GATT 操作丢包）
     let writing = false;
     let pendingPacket = null;
     let pendingSilent = true;
 
-    // 当前维持的续命指令（精确对齐 bridge.py: current_cmd 每 1.3s 重发一次）
     let activeCommandPacket = null;
     let currentPercent = 0;
     let basePercent = 50;
@@ -245,7 +245,6 @@
       return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
     }
 
-    // [0x55, 0x04, 0x00, 0x00, 0x01, intensity(0-255), 0xAA]
     function buildScalePacket(percent) {
       const p = Math.max(0, Math.min(100, Math.round(percent)));
       if (p === 0) {
@@ -255,7 +254,6 @@
       return new Uint8Array([0x55, 0x04, 0x00, 0x00, 0x01, byteVal, 0xAA]);
     }
 
-    // 精确对齐 bridge.py: cmd_vibrate(mode, level) -> [0x55, 0x03, 0x00, 0x00, mode(1-8), level(1-5), 0x00]
     function buildVibratePacket(mode, level = 4) {
       const m = Math.max(1, Math.min(8, Math.round(mode)));
       const lv = Math.max(1, Math.min(5, Math.round(level)));
@@ -272,7 +270,7 @@
       if (writing) return;
       if (!isConnected || !ffe1Char) {
         if (!pendingSilent) {
-          log('⚠️ 尚未连接蓝牙设备！请先点上方「①或②扫描」连上 SL278H');
+          log('⚠️ 尚未连接蓝牙！请先点上方蓝色「🎯 只扫 SL278H 并连接」');
           pendingSilent = true;
         }
         pendingPacket = null;
@@ -285,10 +283,7 @@
         pendingPacket = null;
         pendingSilent = true;
         try {
-          const props = ffe1Char.properties || {};
-          if (props.writeWithoutResponse && ffe1Char.writeValueWithoutResponse) {
-            await ffe1Char.writeValueWithoutResponse(pkt);
-          } else if (ffe1Char.writeValueWithoutResponse) {
+          if (ffe1Char.writeValueWithoutResponse) {
             await ffe1Char.writeValueWithoutResponse(pkt);
           } else {
             await ffe1Char.writeValue(pkt);
@@ -297,91 +292,106 @@
         } catch (e) {
           try {
             await ffe1Char.writeValue(pkt);
-            if (!silent) log(`TX FFE1(withResp) -> ${toHex(pkt)}`);
+            if (!silent) log(`TX FFE1(fallback) -> ${toHex(pkt)}`);
           } catch (e2) {
             log(`❌ 写入失败: ${e2 && e2.message ? e2.message : JSON.stringify(e2)}`);
           }
         }
-        await new Promise(r => setTimeout(r, 40));
+        await new Promise(r => setTimeout(r, 35));
       }
       writing = false;
     }
 
-    async function connectByPrefix() {
+    // 首选：单一 filter { namePrefix: 'SL278' }，Bluefy 最兼容且完全屏蔽邻居家蓝牙！
+    async function connectSL278H() {
+      // 如果当前已经连着，或者已经有 bleDevice 句柄，先尝试直接重连
+      if (bleDevice && bleDevice.gatt) {
+        if (bleDevice.gatt.connected && ffe1Char) {
+          log('✅ 当前已经处于连接状态！正在发一次 1 秒轻震提醒...');
+          handshakeBuzz();
+          return;
+        }
+      }
       await doRequestDevice({
-        filters: [
-          { namePrefix: 'SL' },
-          { namePrefix: 'SVAKOM' },
-          { namePrefix: 'FATIMA' }
-        ],
+        filters: [{ namePrefix: 'SL278' }],
         optionalServices: [UUID_FFE0]
-      }, '按 SL/SVAKOM 前缀');
+      }, '精准锁定 SL278H');
     }
 
-    async function connectAcceptAll() {
+    async function connectAllFallback() {
       await doRequestDevice({
         acceptAllDevices: true,
         optionalServices: [UUID_FFE0]
-      }, '全频道扫描');
+      }, '备用全扫');
+    }
+
+    // 连上瞬间自动轻震 1.2 秒作为物理握手反馈
+    function handshakeBuzz() {
+      log('💓 发送连接成功物理握手脉冲 (45% 轻震 1.2 秒)...');
+      const pkt = buildScalePacket(45);
+      queueWrite(pkt, false);
+      setTimeout(() => {
+        if (!activeCommandPacket) {
+          queueWrite(buildScalePacket(0), false);
+        }
+      }, 1200);
     }
 
     async function doRequestDevice(options, label) {
       if (!navigator.bluetooth) {
-        log('错误: 当前环境无 navigator.bluetooth，请确认在 Bluefy 打开！');
+        log('错误: 请确认在 Bluefy 浏览器中打开！');
         return;
       }
       try {
-        log(`正在发起 BLE 扫描 (${label})...`);
+        // 如果之前已经连着旧连接，先干净断开释放句柄
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          try { bleDevice.gatt.disconnect(); } catch (_) {}
+        }
+        log(`正在发起扫描 (${label})... 如果弹窗里没出现 SL278H，请把玩具关机再开机一次！`);
         bleDevice = await navigator.bluetooth.requestDevice(options);
         bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-        log(`已选中: ${bleDevice.name || bleDevice.id || 'SL278H'}，正在连接 GATT...`);
+        log(`已选中: ${bleDevice.name || 'SL278H'}，正在挂载 GATT...`);
 
         const server = await bleDevice.gatt.connect();
-        log('GATT 已连接，正在获取 FFE0 服务...');
         const service = await server.getPrimaryService(UUID_FFE0);
-
-        log('正在获取 FFE1 写入特征...');
         ffe1Char = await service.getCharacteristic(UUID_FFE1);
-        const p = ffe1Char.properties || {};
-        log(`FFE1 就绪 (write=${!!p.write}, writeWithoutResp=${!!p.writeWithoutResponse})`);
 
-        // 严格对齐 bridge.py: 开启 FFE2 startNotifications 激活设备状态机
-        try {
-          ffe2Char = await service.getCharacteristic(UUID_FFE2);
-          await ffe2Char.startNotifications();
-          let rxCount = 0;
-          ffe2Char.addEventListener('characteristicvaluechanged', (ev) => {
-            rxCount++;
-            if (rxCount <= 3) {
-              const val = new Uint8Array(ev.target.value.buffer);
-              log(`RX FFE2 心跳回执 -> ${toHex(val)}`);
-            }
-          });
-          log('FFE2 通知监听已激活 ✓');
-        } catch (ne) {
-          log(`FFE2 通知跳过: ${ne && ne.message ? ne.message : ne}`);
-        }
-
-        try {
-          if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
-            await navigator.bluetooth.setScreenDimEnabled(false);
-          }
-        } catch (_) {}
-
+        // ⚠️ 关键修复：一拿到 FFE1，立刻标记已连接并更新右上角绿标！绝不等待任何后续可能阻塞的 API！
         isConnected = true;
         const badge = document.getElementById('bleBadge');
         badge.textContent = `已连接: ${bleDevice.name || 'SL278H'}`;
         badge.className = 'badge connected';
-        log('✅ 蓝牙链路完全就绪！如刚才已有云端指令，将立即执行，或点「⚡点我实测」测试！');
+        document.getElementById('btnPrecise').textContent = '✅ 已连接 SL278H (点我轻震确认)';
+        log('🎉 FFE1 控制通道已打通！右上角已变绿！');
 
-        // 如果连上之前已经有云端指令进来，连上瞬间立刻补发激活！
+        // 异步非阻塞调用防熄屏（绝不用 await 卡死主线程！）
+        try {
+          if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
+            navigator.bluetooth.setScreenDimEnabled(false);
+          }
+        } catch (_) {}
+
+        // 异步非阻塞开启 FFE2 通知
+        service.getCharacteristic(UUID_FFE2).then(c => {
+          ffe2Char = c;
+          return c.startNotifications();
+        }).then(() => {
+          log('FFE2 心跳通道已同步开启 ✓');
+        }).catch(() => {});
+
+        // 立即给手里的玩具发一个 1.2 秒的物理震动握手，或者执行待命的云端指令！
         if (activeCommandPacket) {
-          log('⚡ 正在向设备补发当前激活指令...');
+          log('⚡ 立即执行当前云端指令...');
           queueWrite(activeCommandPacket, false);
+        } else {
+          handshakeBuzz();
         }
       } catch (err) {
-        const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '未知错误';
-        log(`连接未完成 (${label}): ${errStr}`);
+        const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '取消';
+        log(`扫描未完成 (${label}): ${errStr}`);
+        if (String(errStr) === '2') {
+          log('💡 提示：错误码 2 代表你点了弹窗取消，或者玩具还吸附在刚才的旧连接上没松开。请长按玩具电源键【关机再开机】重置蓝牙广播，然后点蓝色「🎯 只扫 SL278H 并连接」！');
+        }
       }
     }
 
@@ -392,10 +402,10 @@
       const badge = document.getElementById('bleBadge');
       badge.textContent = 'BLE 已断开';
       badge.className = 'badge';
-      log('⚠️ 蓝牙连接已断开，请点击上方按钮重新连接。');
+      document.getElementById('btnPrecise').textContent = '🎯 只扫 SL278H 并连接 (首选)';
+      log('⚠️ 蓝牙已断开，请点击上方蓝色按钮重新连接。');
     }
 
-    // 一键本地实测按钮（模仿 test.py 的 55 04 00 00 01 B4 AA）
     function manualTestPulse() {
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
@@ -450,7 +460,6 @@
       if (w === 'manual') applyThrust(basePercent, false);
     }
 
-    // 切换振动花样 1-8（修复参数1=mode, 参数2=level(1-5)，且不再与 CMD_SCALE 混发）
     function setVibrateMode(m, lv = 4) {
       currentWave = 'manual';
       setWaveUI('manual');
@@ -485,7 +494,6 @@
       log('⏹ 已触发紧急制动，所有通道归零');
     }
 
-    // 500ms 本地动态波形步进器（防 BLE 信道拥塞）
     setInterval(() => {
       if (currentWave === 'manual') return;
       waveTick++;
@@ -511,7 +519,6 @@
       applyThrust(nextP, true);
     }, 500);
 
-    // 1.3s 硬件续命看门狗（对齐 bridge.py: 每 1.5s 内重发 activeCommandPacket）
     setInterval(() => {
       if (!isConnected || !ffe1Char) {
         document.getElementById('keepaliveTag').textContent = '未连接';
@@ -522,7 +529,7 @@
         document.getElementById('keepaliveTag').textContent =
           currentVibMode > 0 ? `保活中 (花样${currentVibMode})` : `保活中 (${currentPercent}%)`;
       } else {
-        document.getElementById('keepaliveTag').textContent = '待命 (0%)';
+        document.getElementById('keepaliveTag').textContent = '已就绪 (待命)';
       }
     }, 1300);
 
@@ -576,7 +583,6 @@
             return;
           }
 
-          // 严格对齐 bridge.py：花样模式(CMD_VIBRATE) 与 推力/波形模式(CMD_SCALE) 二选一独立维持，不互相打断！
           if (cmd.m && cmd.m >= 1 && cmd.m <= 8 && (!cmd.w || cmd.w === 'manual')) {
             const lv = cmd.t ? Math.max(1, Math.min(5, Math.round((cmd.t / 100) * 5))) : 4;
             setVibrateMode(cmd.m, lv);
