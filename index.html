@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v1.2</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v1.3</title>
   <style>
     :root {
       --bg-top: #0b1124;
       --bg-bottom: #26162c;
       --accent-orange: #ff7b47;
       --accent-blue: #4ea8ff;
-      --card-bg: rgba(18, 25, 46, 0.85);
-      --border: rgba(120, 160, 255, 0.24);
+      --card-bg: rgba(18, 25, 46, 0.88);
+      --border: rgba(120, 160, 255, 0.25);
       --text: #eef3ff;
       --sub: #94a6cc;
       --ok: #37d69a;
@@ -74,6 +74,10 @@
       width: 72px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
       background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; text-align: center; font-weight: 600;
     }
+    .input-name {
+      flex: 1; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; font-weight: 600;
+    }
     .slider-wrap { margin: 8px 0 4px; }
     .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
     .slider-val { font-weight: 700; color: var(--accent-orange); font-family: monospace; font-size: 15px; }
@@ -98,7 +102,7 @@
     .telemetry-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11px; color: #b7c8ee; background: rgba(0,0,0,0.35);
-      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 120px; overflow-y: auto;
+      border-radius: 9px; padding: 10px; line-height: 1.5; max-height: 135px; overflow-y: auto;
     }
     .status-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
@@ -111,8 +115,8 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v1.2</h1>
-        <p>直连模式 · FFE0/FFE1 专用 · AE01 硬件物理锁死</p>
+        <h1>X-02 极轨遥测控制台 v1.3</h1>
+        <p>Bluefy 纯标准 128-bit UUID · FFE0/FFE1 · AE01 物理锁死</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
@@ -124,8 +128,12 @@
         <span id="keepaliveTag" style="color:var(--ok);font-size:11px;">待命</span>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <button class="btn primary" id="btnConnectAll" onclick="connectBLE(true)">全频道扫描 (推荐)</button>
-        <button class="btn" id="btnConnectFilter" onclick="connectBLE(false)">按 SL 前缀扫描</button>
+        <button class="btn primary" onclick="connectByPrefix()">① 按 SL/SVAKOM 前缀扫描 (首选)</button>
+        <button class="btn orange" onclick="connectAcceptAll()">② 全频道扫描 (纯128位UUID)</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="customNameInput" class="input-name" value="SL278H" placeholder="输入蓝牙名如 SL278H" />
+        <button class="btn" onclick="connectByExactName()">③ 按指定名称扫描</button>
       </div>
       <div class="row">
         <button class="btn danger" onclick="emergencyStop()">紧急制动 (立刻归零)</button>
@@ -202,7 +210,7 @@
   </div>
 
   <script>
-    // Bluefy 兼容标准 128-bit UUID 与 16-bit UUID
+    // ⚠️ Bluefy 核心铁律：optionalServices 严禁传入 0xffe0 整数（会直接抛错 code: 2），必须纯 128-bit 小写字符串！
     const UUID_FFE0 = '0000ffe0-0000-1000-8000-00805f9b34fb';
     const UUID_FFE1 = '0000ffe1-0000-1000-8000-00805f9b34fb';
 
@@ -224,7 +232,7 @@
     function log(msg) {
       const box = document.getElementById('logBox');
       const now = new Date().toTimeString().split(' ')[0];
-      box.innerHTML = `[${now}] ${msg}<br/>` + box.innerHTML.slice(0, 2200);
+      box.innerHTML = `[${now}] ${msg}<br/>` + box.innerHTML.slice(0, 2400);
     }
     function clearLog() { document.getElementById('logBox').innerHTML = ''; }
 
@@ -256,52 +264,68 @@
         }
         if (!silent) log(`TX FFE1 -> ${toHex(packet)}`);
       } catch (e) {
-        log(`写入异常: ${e && e.message ? e.message : JSON.stringify(e)}`);
+        try {
+          await ffe1Char.writeValue(packet);
+          if (!silent) log(`TX FFE1( fallback ) -> ${toHex(packet)}`);
+        } catch (e2) {
+          log(`写入异常: ${e2 && e2.message ? e2.message : JSON.stringify(e2)}`);
+        }
       }
     }
 
-    async function connectBLE(acceptAll = true) {
+    // 方式①：按 SL / SVAKOM 前缀扫描（Bluefy 最稳模式，与 bobo-bridge 一致）
+    async function connectByPrefix() {
+      await doRequestDevice({
+        filters: [
+          { namePrefix: 'SL' },
+          { namePrefix: 'SVAKOM' },
+          { namePrefix: 'FATIMA' }
+        ],
+        optionalServices: [UUID_FFE0]
+      }, '按 SL/SVAKOM 前缀');
+    }
+
+    // 方式②：全频道扫描（仅传纯字符串 UUID_FFE0）
+    async function connectAcceptAll() {
+      await doRequestDevice({
+        acceptAllDevices: true,
+        optionalServices: [UUID_FFE0]
+      }, '全频道 acceptAllDevices');
+    }
+
+    // 方式③：按输入框里的精确前缀扫描
+    async function connectByExactName() {
+      const prefix = (document.getElementById('customNameInput').value || 'SL').trim();
+      await doRequestDevice({
+        filters: [{ namePrefix: prefix }],
+        optionalServices: [UUID_FFE0]
+      }, `按名称前缀 [${prefix}]`);
+    }
+
+    async function doRequestDevice(options, label) {
       if (!navigator.bluetooth) {
-        log('错误: 当前环境无 navigator.bluetooth，请确认在 Bluefy 顶层窗口打开（勿用 htmlpreview iframe 嵌套）！');
-        alert('请使用直连地址在 Bluefy 打开，不要通过 htmlpreview 嵌套！');
+        log('错误: 当前环境无 navigator.bluetooth，请确认在 Bluefy 顶层窗口打开！');
         return;
       }
       try {
-        let options;
-        if (acceptAll) {
-          log('正在发起全频道 BLE 扫描 (acceptAllDevices)... 请在弹窗中选择 SL278H');
-          options = {
-            acceptAllDevices: true,
-            optionalServices: [UUID_FFE0, 0xffe0]
-          };
-        } else {
-          log('正在按 SL / SVAKOM 前缀扫描 BLE 设备...');
-          options = {
-            filters: [{ namePrefix: 'SL' }, { namePrefix: 'SVAKOM' }],
-            optionalServices: [UUID_FFE0, 0xffe0]
-          };
-        }
-
+        log(`正在发起 BLE 扫描 (${label})...`);
         bleDevice = await navigator.bluetooth.requestDevice(options);
         bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-        log(`已选中设备: ${bleDevice.name || bleDevice.id || 'SL278H'}，正在连接 GATT...`);
+        log(`已选中设备: ${bleDevice.name || bleDevice.id || 'SL278H'}，正在挂载 GATT...`);
 
         const server = await bleDevice.gatt.connect();
-        log('GATT 已连接，正在读取 FFE0 服务...');
-
-        let service = null;
-        try {
-          service = await server.getPrimaryService(UUID_FFE0);
-        } catch (e1) {
-          service = await server.getPrimaryService(0xffe0);
-        }
+        log('GATT 已连接，正在点名获取 FFE0 服务...');
+        const service = await server.getPrimaryService(UUID_FFE0);
 
         log('FFE0 服务已就绪，正在获取 FFE1 控制特征...');
+        ffe1Char = await service.getCharacteristic(UUID_FFE1);
+
+        // 开启 Bluefy 防熄屏
         try {
-          ffe1Char = await service.getCharacteristic(UUID_FFE1);
-        } catch (e2) {
-          ffe1Char = await service.getCharacteristic(0xffe1);
-        }
+          if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
+            await navigator.bluetooth.setScreenDimEnabled(false);
+          }
+        } catch (_) {}
 
         isConnected = true;
         const badge = document.getElementById('bleBadge');
@@ -309,11 +333,8 @@
         badge.className = 'badge connected';
         log('✅ FFE1 控制通道挂载成功！1.3s 保活看门狗已激活。');
       } catch (err) {
-        const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '弹窗被阻拦或取消';
-        log(`连接未完成: ${errStr}`);
-        if (window.self !== window.top) {
-          log('⚠️ 检测到当前处于 iframe 嵌套页(htmlpreview)，Bluefy 会拦截 iframe 蓝牙弹窗！请改用 githack 直连网址。');
-        }
+        const errStr = err ? (err.message || err.name || JSON.stringify(err) || String(err)) : '未知错误';
+        log(`连接未完成 (${label}): ${errStr}`);
       }
     }
 
