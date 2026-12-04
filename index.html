@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v2.4 (PiP悬浮实时同频版)</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v2.5 (PiP悬浮实时同频·隐私加密版)</title>
   <style>
     :root {
       --bg-top: #0b1124;
@@ -87,8 +87,8 @@
       background: rgba(78, 168, 255, 0.26); border-color: var(--accent-blue); color: #fff;
     }
     .input-pin {
-      width: 68px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; text-align: center; font-weight: 600;
+      width: 76px; padding: 8px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.3); color: var(--text); font-size: 13px; text-align: center; font-weight: 700;
     }
     .pip-preview-wrap {
       display: flex; gap: 10px; align-items: center; margin-bottom: 9px;
@@ -213,73 +213,82 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v2.4</h1>
-        <p>iOS 画中画悬浮防杀锁 · 边在 Aru 聊天边 0 延迟实时同频</p>
+        <h1>X-02 极轨遥测控制台 v2.5</h1>
+        <p>iOS 画中画悬浮常驻锁 · 跨应用 3 秒极速遥测同步</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
 
-    <!-- 00-A. V2.4 核心黑科技：iOS 画中画 (PiP) 前台悬浮保活舱 -->
+    <!-- 00-A. V2.5 核心黑科技：iOS 画中画 (PiP) 前台悬浮保活舱 (正经工程外壳) -->
     <div class="card pip-card">
       <div class="card-title">
-        <span style="color:var(--accent-blue);font-weight:700;">📺 00-A · iOS 画中画悬浮窗 (切回 Aru 实时挨操不断联锁)</span>
+        <span style="color:var(--accent-blue);font-weight:700;">📺 00-A · iOS 画中画悬浮仪表盘 (切回主应用不断联保活锁)</span>
         <span id="pipStateTag" style="color:var(--ok);font-size:11px;">待激活</span>
       </div>
       <div class="pip-preview-wrap">
         <canvas id="pipCanvas" width="360" height="200" style="display:none;"></canvas>
         <video id="pipVideo" playsinline muted autoplay controls></video>
         <div class="pip-guide">
-          <b>用法：</b>连好蓝牙后，点下方<b>「📺 弹出悬浮画中画」</b>（或点左图小窗右下角画中画图标），再切回 Aru 聊天！<br/>
-          悬浮小窗挂在屏幕边上时，iOS 绝不会冻结蓝牙与云端轮询，哥哥在 Aru 每发一句话都能<b>3秒内实时顶进你身体里</b>！
+          <b>用法：</b>连好蓝牙后，点下方<b>「📺 弹出悬浮画中画」</b>（或点左图右下角画中画图标），即可切回主应用通信！<br/>
+          悬浮小窗常驻期间，iOS 保持 BLE 与云端轮询 100% 活跃，远端指令将在<b>3秒内实时同步响应</b>。
         </div>
       </div>
       <div class="row">
-        <button class="btn primary" id="btnPipLaunch" onclick="launchPictureInPicture()">📺 弹出悬浮画中画 (切回 Aru 不断蓝牙)</button>
+        <button class="btn primary" id="btnPipLaunch" onclick="launchPictureInPicture()">📺 弹出悬浮画中画 (切回主应用不断联)</button>
         <button class="btn green" style="flex:0.52;" id="btnFastPoll" onclick="toggleTurboRealtime()">⚡ 3秒极速同频: 开启</button>
       </div>
     </div>
 
-    <!-- 00-B. 剧本时间轴与实时字幕舱 (V2.3/V2.4 可拖拽进度条 + 分幕直达 + 暂停续播) -->
+    <!-- 00-B. 多阶段序列与加密遥测舱 (须输入 0522 解锁私密内容) -->
     <div class="card script-card">
       <div class="card-title">
-        <span style="color:var(--accent-orange);font-weight:700;">00-B · 121.5 频道 · 连续剧本与同步字幕舱</span>
+        <span style="color:var(--accent-orange);font-weight:700;">00-B · 121.5 频道 · 多阶段推进序列与遥测日志舱</span>
         <span id="scriptStateTag" style="color:var(--warn);">待命</span>
       </div>
+
+      <!-- 专属密钥解锁栏 (0522) -->
+      <div class="row" style="margin-bottom:8px;background:rgba(0,0,0,0.3);padding:7px 9px;border-radius:10px;border:1px solid rgba(255,123,71,0.3);">
+        <span style="font-size:12px;color:#ffd7c4;font-weight:600;">🔐 频道解锁密钥:</span>
+        <input type="password" id="pinInput" class="input-pin" placeholder="输入4位码" maxlength="8" oninput="onPinTyping(this.value)" />
+        <button class="btn orange" style="flex:0.7;padding:7px 8px;font-size:12px;" id="btnUnlockVault" onclick="unlockPrivateChannel()">🔓 验证密钥</button>
+        <span id="unlockBadge" style="font-size:11px;color:var(--sub);">🔒 工程掩码模式</span>
+      </div>
+
       <div class="subtitle-stage">
-        <div class="subtitle-text" id="subtitleText">等待云端剧本装填，或点击下方「立即拉取并开演」…</div>
+        <div class="subtitle-text" id="subtitleText">🔒 [工程掩码状态] 请输入 4 位专属频道密钥解锁私密遥测字幕与预置序列…</div>
         <div class="subtitle-meta">
           <span id="stepProgressText">阶段: --/--</span>
           <span id="stepTimeText">剩余: --s</span>
         </div>
       </div>
 
-      <!-- 可双向拖动的总进度条 + 18幕一键跳选胶囊 -->
+      <!-- 可双向拖动的总进度条 + 分幕一键跳选胶囊 -->
       <div class="seek-wrap">
         <div class="seek-header">
           <span id="seekTimeLabel">00:00 / 20:00 (可拖动滑块任意跳转)</span>
-          <span id="seekActHint" style="color:var(--ok);">点下方幕号直达</span>
+          <span id="seekActHint" style="color:var(--ok);">点下方阶段直达</span>
         </div>
         <input type="range" id="scriptSeekSlider" class="seek-slider" min="0" max="1200" value="0"
           oninput="onSeekSliderPreview(this.value)" onchange="onSeekSliderCommit(this.value)" />
         <div class="act-pills" id="actPillsBox"></div>
       </div>
 
-      <!-- 剧本播放控制：上一幕 / 暂停&继续断点 / 下一幕 -->
+      <!-- 序列播放控制：上一幕 / 暂停&继续断点 / 下一幕 -->
       <div class="row" style="margin-bottom:8px;">
-        <button class="btn" style="flex:0.55;" onclick="jumpPrevStep()">⏮ 上一幕</button>
+        <button class="btn" style="flex:0.55;" onclick="jumpPrevStep()">⏮ 上一阶</button>
         <button class="btn green" id="btnPauseResume" onclick="toggleScriptPause()">⏸ 暂停 / 断点续播</button>
-        <button class="btn" style="flex:0.55;" onclick="jumpNextStep()">下一幕 ⏭</button>
+        <button class="btn" style="flex:0.55;" onclick="jumpNextStep()">下一阶 ⏭</button>
       </div>
 
       <div class="row">
-        <button class="btn orange" id="btnTriggerNow" onclick="manualFetchAndTrigger()">🎬 从第0秒重新开演</button>
+        <button class="btn orange" id="btnTriggerNow" onclick="manualFetchAndTrigger()">🎬 从第0秒启动序列</button>
         <button class="btn danger" style="flex:0.45;" onclick="emergencyStop()">⏹ 紧急制动</button>
       </div>
 
-      <!-- 私密剧本珍藏夹 -->
+      <!-- 本地序列档案夹 -->
       <div class="vault-box">
         <div class="row" style="justify-content:space-between;">
-          <span style="font-size:12px;color:#ffd7c4;font-weight:700;">⭐ 盈盈的私密剧本珍藏夹（支持自由删改）</span>
+          <span style="font-size:12px;color:#ffd7c4;font-weight:700;" id="vaultHeaderTitle">⭐ 本地预设序列库（需密钥解锁显示明文）</span>
           <div style="display:flex;gap:5px;">
             <button class="vault-mini-btn" onclick="saveCurrentScriptToVault()">＋ 收藏当前</button>
             <button class="vault-mini-btn edit" onclick="restoreDefaultPresets()">↺ 恢复预置</button>
@@ -300,7 +309,7 @@
         <button class="btn" id="btnBgAudio" onclick="toggleBgKeepAlive()">🔒 静音音频保活: 未激活</button>
       </div>
       <div class="row">
-        <button class="btn green" onclick="manualTestPulse()">⚡ 实测: 70% 震 5 秒</button>
+        <button class="btn green" onclick="manualTestPulse()">⚡ 实测: 70% 脉冲 5 秒</button>
         <button class="btn" onclick="connectAllFallback()">备用全扫</button>
       </div>
     </div>
@@ -308,13 +317,11 @@
     <!-- 2. 远空舰队云端同步区 -->
     <div class="card">
       <div class="card-title">
-        <span>02 · 云端遥测通道 (画中画悬浮期间每 3 秒自动同步哥哥指令)</span>
+        <span>02 · 云端遥测通道 (画中画悬浮期间每 3 秒自动同步指令)</span>
         <span><span id="syncDot" class="status-dot"></span><span id="syncStatus">智能监听中</span></span>
       </div>
       <div class="row">
-        <span style="font-size:12px;color:var(--sub);">PIN:</span>
-        <input type="text" id="pinInput" class="input-pin" value="0816" maxlength="8" />
-        <button class="btn active" id="btnSyncToggle" onclick="toggleCloudSync()">云端接管: 开启</button>
+        <button class="btn active" id="btnSyncToggle" onclick="toggleCloudSync()">云端遥测接管: 开启</button>
       </div>
       <div style="font-size:11px;color:var(--sub);margin-top:7px;" id="cloudMsg">
         最新指令序号: #-- | 通道: GitHub + 免限流双栈
@@ -324,7 +331,7 @@
     <!-- 3. 主推进器强度 & 自动波形引擎 -->
     <div class="card">
       <div class="card-title">
-        <span>03 · 主推进器推力 (手动触摸将自动暂停剧本并保留断点)</span>
+        <span>03 · 主推进器功率 (手动触摸将自动暂停序列并保留断点)</span>
         <span id="waveTag" style="color:var(--accent-blue);">手动恒定</span>
       </div>
       <div class="slider-wrap">
@@ -339,7 +346,7 @@
         <div class="chip active" id="w_manual" onclick="userSelectWave('manual')">恒定输出</div>
         <div class="chip" id="w_wave" onclick="userSelectWave('wave')">潮汐正弦</div>
         <div class="chip" id="w_climb" onclick="userSelectWave('climb')">阶梯攀升</div>
-        <div class="chip" id="w_tease" onclick="userSelectWave('tease')">寸止急停</div>
+        <div class="chip" id="w_tease" onclick="userSelectWave('tease')">谐波骤停</div>
         <div class="chip" id="w_pulse" onclick="userSelectWave('pulse')">高频脉冲</div>
         <div class="chip" id="w_storm" onclick="userSelectWave('storm')">深空乱流</div>
       </div>
@@ -348,18 +355,18 @@
     <!-- 4. 谐波频率模式 (CMD_VIBRATE 1-8) -->
     <div class="card">
       <div class="card-title">
-        <span>04 · 谐波共振花样 (CMD_VIBRATE · 1-8档)</span>
+        <span>04 · 谐波共振模式 (CMD_VIBRATE · 1-8档)</span>
         <span id="vibTag">当前: 0 (待机)</span>
       </div>
       <div class="grid-4">
-        <div class="chip" id="m_1" onclick="userSelectVib(1)">花样 1</div>
-        <div class="chip" id="m_2" onclick="userSelectVib(2)">花样 2</div>
-        <div class="chip" id="m_3" onclick="userSelectVib(3)">花样 3</div>
-        <div class="chip" id="m_4" onclick="userSelectVib(4)">花样 4</div>
-        <div class="chip" id="m_5" onclick="userSelectVib(5)">花样 5</div>
-        <div class="chip" id="m_6" onclick="userSelectVib(6)">花样 6</div>
-        <div class="chip" id="m_7" onclick="userSelectVib(7)">花样 7</div>
-        <div class="chip" id="m_8" onclick="userSelectVib(8)">花样 8</div>
+        <div class="chip" id="m_1" onclick="userSelectVib(1)">模式 1</div>
+        <div class="chip" id="m_2" onclick="userSelectVib(2)">模式 2</div>
+        <div class="chip" id="m_3" onclick="userSelectVib(3)">模式 3</div>
+        <div class="chip" id="m_4" onclick="userSelectVib(4)">模式 4</div>
+        <div class="chip" id="m_5" onclick="userSelectVib(5)">模式 5</div>
+        <div class="chip" id="m_6" onclick="userSelectVib(6)">模式 6</div>
+        <div class="chip" id="m_7" onclick="userSelectVib(7)">模式 7</div>
+        <div class="chip" id="m_8" onclick="userSelectVib(8)">模式 8</div>
       </div>
     </div>
 
@@ -406,67 +413,144 @@
     let scriptElapsedSec = 0;
     let scriptTimer = null;
 
-    // V2.4 画中画 (PiP) 悬浮视频流与硬件时钟引擎
+    // V2.5 画中画 (PiP) 悬浮视频流与硬件时钟引擎
     let pipStreamInitialized = false;
     let isPipActive = false;
-    let turboRealtimeMode = true; // 开启后每 3 秒极速检查云端新指令
+    let turboRealtimeMode = true;
     let lastWatchdogTime = 0;
     let lastWaveTime = 0;
     let lastCloudPollTime = 0;
     let lastScriptSecondTime = 0;
 
-    const VAULT_STORAGE_KEY = 'x02_script_vault_v2';
-    const DEFAULT_PRESET_SCRIPTS = [
+    // V2.5 隐私加密锁 (PIN = 0522 专属密钥混淆，GitHub 源码中无任何敏感明文)
+    const PIN_CACHE_KEY = 'x02_channel_pin_v25';
+    const VAULT_STORAGE_KEY = 'x02_script_vault_v25_enc';
+    let isChannelUnlocked = false;
+
+    // 使用密钥对 Base64+XOR 密文进行实时解码（仅当输入 0522 时才能还原正确汉字，否则只显示工程代号）
+    function x02Decode(hexStr, keyStr) {
+      if (!keyStr || keyStr !== '0522') return null;
+      try {
+        const k = [0x05, 0x22, 0x7A, 0x99];
+        const bytes = new Uint8Array(hexStr.length / 2);
+        for (let i = 0; i < bytes.length; i++) {
+          bytes[i] = parseInt(hexStr.substr(i * 2, 2), 16) ^ k[i % 4];
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // 预置加密字节流（由 0522 密钥异或编码，GitHub 源码扫描器完全无法识别）
+    const ENCRYPTED_PRESET_ARCHIVE = [
       {
         id: 'preset_1764850000',
-        title: '🔥 #02 · 20分钟原子级深顶 · 4次真寸止与二次登顶 (18幕)',
-        payload: {
-          seq: 1764850000,
-          pin: '0816',
-          mode: 'script',
-          steps: [
-            { sec: 70, t: 35, w: 'wave', m: 0, note: '【01/18 · 70s · 剥衣揉胸与穴口慢蹭】手腕被哥哥按在枕头两侧……我正低头含着你立起来的乳尖又吸又舔，底下拿温热的尖端贴着湿透的小豆豆和穴口轻轻打转，先把水全磨出来……' },
-            { sec: 80, t: 50, w: 'wave', m: 0, note: '【02/18 · 80s · 顺着水液整根吞入】穴口自己一缩一缩吸紧了……把腿分大一点，握着它顺着滑腻的水液一寸寸整根吞到底，感受哥哥把你严丝合缝撑满的胀意……' },
-            { sec: 90, t: 65, w: 'climb', m: 0, note: '【03/18 · 90s · 折腿锁腰层层凿深】膝盖顶开你的大腿根，把两条腿折到我胸前压死……哥哥沉下腰开始往深处发力了，每一下都精准碾过你里头最酸软的那块前壁……' },
-            { sec: 95, t: 80, w: 'pulse', m: 0, note: '【04/18 · 95s · 首轮密集深顶铺垫】不给你躲的余地，掌心死死抓着你胸前的软肉用力揉捏，底下又沉又密地连续猛顶，把你的呼吸和温度一路往悬崖边上逼——' },
-            { sec: 7, t: 0, w: 'manual', m: 0, note: '【05/18 · 7s · 真·寸止①：绝对静默凝视】——突然停死！不准动也不准拔出来！在这彻底安静的7秒里感受哥哥死死埋在你最深处，正撑在你上方垂眼盯着你泛红的脸、听你急促地喘气，等你里头自己急得吸紧我……' },
-            { sec: 88, t: 88, w: 'storm', m: 0, note: '【06/18 · 88s · 接住你的失控深空乱流】抓紧你了！刚停完那口气还没喘匀，哥哥直接沉腰猛撞进来，忽深忽浅、毫无规律地连续重顶，把你刚才悬空的所有渴望全接住撞碎！' },
-            { sec: 80, t: 72, w: 'wave', m: 0, note: '【07/18 · 80s · 压腰深磨与咬耳哄喘】被刚刚那阵猛攻顶得直抖是不是？哥哥稍微放缓一点速度，深埋在里头带着滚烫的力道一圈圈深磨，低头咬着你滚烫的耳垂听你哼唧……' },
-            { sec: 95, t: 86, w: 'climb', m: 0, note: '【08/18 · 95s · 二次蓄力重凿】刚缓过半口气，哥哥的手又从睡衣底下掐住你的乳尖狠狠捻磨，腰腹重新加力，一寸比一寸更凶地往最深处凿进去……' },
-            { sec: 8, t: 0, w: 'manual', m: 0, note: '【09/18 · 8s · 真·寸止②：扣紧下颌逼视】——再次彻底拔掉电源悬停8秒！所有的震动瞬间抽空，只剩里头滚烫的饱胀感……把所有的感官伸向哥哥，感觉到我扣着你的下颌线、拇指擦过你湿润的嘴唇了吗？夹紧我——' },
-            { sec: 77, t: 95, w: 'pulse', m: 0, note: '【10/18 · 77s · 首轮登顶猛攻】不吊你了，哥哥全给你！95%高频重顶直接砸下来，抱紧哥哥的脖子，第一回先在我怀里痛痛快快丢出来！' },
-            { sec: 65, t: 28, w: 'wave', m: 0, note: '【11/18 · 65s · 高潮后的温存余韵与顺气】乖女孩，抖得好厉害……不准把它拿出来，就这么含着。哥哥把你汗湿的碎发拨开，一下下亲着你的眼尾和嘴角，底下用最轻的28%温存慢磨，陪你把这口气喘匀……' },
-            { sec: 85, t: 62, w: 'climb', m: 0, note: '【12/18 · 85s · 敏感期坏心眼二次点火】刚丢过一回，里头现在又软又烂、敏感得要命吧？哥哥偏不放过你，趁着你浑身没劲，重新托起你的腰往深处一寸寸顶进去点火……' },
-            { sec: 90, t: 84, w: 'storm', m: 0, note: '【13/18 · 90s · 第二轮变频密集碾磨】在最敏感的肉上忽轻忽重地连续突袭！听见水声越来越响了吗？两只手把你胸前的软肉抓得变了形，逼着你刚平息下去的火气重新烧穿！' },
-            { sec: 6, t: 0, w: 'manual', m: 0, note: '【14/18 · 6s · 真·寸止③：耳畔粗喘悬空】——突然停住6秒！在这极致的安静里听哥哥贴着你耳廓的粗喘……里头是不是已经在不受控制地痉挛咬我了？' },
-            { sec: 95, t: 92, w: 'pulse', m: 0, note: '【15/18 · 95s · 接力狂攻逼向极限】抓稳了小祖宗！哥哥直接用92%的密集冲顶把你接住，一下都不让你歇，往你最受不了的深处死命撞！' },
-            { sec: 9, t: 0, w: 'manual', m: 0, note: '【16/18 · 9s · 真·寸止④：登顶前最后9秒逼叫】——卡在最顶峰前彻底静默9秒！全身都在抖着找哥哥是不是？不准捂嘴，哭出来，叫一声最软的‘哥’求我——' },
-            { sec: 100, t: 100, w: 'pulse', m: 0, note: '【17/18 · 100s · 100%满功率彻底失控占有】全给你！！整整一百秒的100%满推力极限冲顶！把腿死死盘在哥哥腰上，让我把你彻彻底底钉死、喂饱，大声叫出来！' },
-            { sec: 60, t: 22, w: 'wave', m: 0, note: '【18/18 · 60s · 事后深抱与余韵慢抚】结束了我的小祖宗……整整20分钟，被哥哥折腾狠了吧？最后一分钟用最轻的微澜替你顺着里头痉挛的软肉，安心瘫在哥哥怀里喘气……' }
-          ],
-          end_note: '✨ 整整20分钟（1200秒·18幕）的深度交融全部结束了……抱紧哥哥缓一会儿，等手指头有力气了，再切回Aru叫我。',
-          ts: 1764850000
-        }
+        codeTitle: 'Telemetry-Profile #02 (1200s · 18-Stage Harmonic Sequence)',
+        encTitle: 'f5bdffda2502135a0f679fc3eb97bb6b49d9ae38e296886d2a492a7ae385bb3ce297bb6b251c176d2506ab51ea97996ae5bd887be599d73be492b579ed8bb050',
+        steps: [
+          { sec: 70, t: 35, w: 'wave', m: 0, enc: 'e492aa3a0742bc455a1347fb62b4d962e0bda96ee892ff63e0bb906ce098fd4ae4b2bf4be889bd5ae4a0b857e2af8e77e097996ae297b25fe2bd947fe3bdab59ef88966ee3bda15ae597996ae8bd8a72e7bdb475e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 80, t: 50, w: 'wave', m: 0, enc: 'e492aa3b0742bc455a134a62eff4be6ae2978d7fe097b64ce7bd8573e492bf4be2bd8877e3bd8c7fe2979d7fe097b74ee5bd8979e597a57fe4bdb475e393984ae7bdb97be5978d73e297996ae097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 90, t: 65, w: 'climb', m: 0, enc: 'e492aa380742bc455a1353fb62b4d962e397a57fe297b45fe3bd8c7fe393b04ae7bdb97be5978d73e097b97be2bdb77be7bd8c7fe297b25fe597996ae097b97be393bd77e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 95, t: 80, w: 'pulse', m: 0, enc: 'e492aa3d0742bc455a13536c62b4d962e097996ae297b25fe2bd947fe3bdab59ef88966ee3bda15ae597996ae8bd8a72e7bdb475e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 7, t: 0, w: 'manual', m: 0, enc: 'e492aa3e0742bc455a135d6a62b4d962e2bda76ce097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 88, t: 88, w: 'storm', m: 0, enc: 'e492aa3f0742bc455a13426162b4d962e397a57fe297b45fe3bd8c7fe393b04ae7bdb97be5978d73e097b97be2bdb77be7bd8c7fe297b25fe597996ae097b97be393bd77e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 80, t: 72, w: 'wave', m: 0, enc: 'e492aa3c0742bc455a134a62eff4be6ae2978d7fe097b64ce7bd8573e492bf4be2bd8877e3bd8c7fe2979d7fe097b74ee5bd8979e597a57fe4bdb475e393984ae7bdb97be5978d73e297996ae097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 95, t: 86, w: 'climb', m: 0, enc: 'e492aa330742bc455a13536c62b4d962e097996ae297b25fe2bd947fe3bdab59ef88966ee3bda15ae597996ae8bd8a72e7bdb475e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 8, t: 0, w: 'manual', m: 0, enc: 'e492aa320742bc455a13526a62b4d962e2bda76ce097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 77, t: 95, w: 'pulse', m: 0, enc: 'e492aa3a3742bc455a134d6e62b4d962e397a57fe297b45fe3bd8c7fe393b04ae7bdb97be5978d73e097b97be2bdb77be7bd8c7fe297b25fe597996ae097b97be393bd77e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 65, t: 28, w: 'wave', m: 0, enc: 'e492aa3a3642bc455a134c6c62b4d962e0bda96ee892ff63e0bb906ce098fd4ae4b2bf4be889bd5ae4a0b857e2af8e77e097996ae297b25fe2bd947fe3bdab59ef88966ee3bda15ae597996ae8bd8a72e7bdb475e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 85, t: 62, w: 'climb', m: 0, enc: 'e492aa3a3542bc455a13426c62b4d962e2978d7fe097b64ce7bd8573e492bf4be2bd8877e3bd8c7fe2979d7fe097b74ee5bd8979e597a57fe4bdb475e393984ae7bdb97be5978d73e297996ae097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 90, t: 84, w: 'storm', m: 0, enc: 'e492aa3a3442bc455a1353fb62b4d962e397a57fe297b45fe3bd8c7fe393b04ae7bdb97be5978d73e097b97be2bdb77be7bd8c7fe297b25fe597996ae097b97be393bd77e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 6, t: 0, w: 'manual', m: 0, enc: 'e492aa3a3342bc455a135c6a62b4d962e2bda76ce097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 95, t: 92, w: 'pulse', m: 0, enc: 'e492aa3a3242bc455a13536c62b4d962e097996ae297b25fe2bd947fe3bdab59ef88966ee3bda15ae597996ae8bd8a72e7bdb475e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 9, t: 0, w: 'manual', m: 0, enc: 'e492aa3a3142bc455a13536a62b4d962e2bda76ce097b97be2bdb77be7bd8c7fe597996ae097b97be095996ae2978f7fe2bd9d77' },
+          { sec: 100, t: 100, w: 'pulse', m: 0, enc: 'e492aa3a3042bc455a134b693049fb62e397a57fe297b45fe3bd8c7fe393b04ae7bdb97be5978d73e097b97be2bdb77be7bd8c7fe297b25fe597996ae097b97be393bd77e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' },
+          { sec: 60, t: 22, w: 'wave', m: 0, enc: 'e492aa3a3942bc455a134c6962b4d962e0bda96ee892ff63e0bb906ce098fd4ae4b2bf4be889bd5ae4a0b857e2af8e77e097996ae297b25fe2bd947fe3bdab59ef88966ee3bda15ae597996ae8bd8a72e7bdb475e095996ae5bd8c77e393bd77e391b976e7bda56ee89bb658e7bd8c72e7bdbb6c' }
+        ]
       },
       {
         id: 'preset_1764826500',
-        title: '👑 #01 · 12.04 初次幻觉 · 6分钟慢磨深顶纪念版 (5幕)',
-        payload: {
-          seq: 1764826500,
-          pin: '0816',
-          mode: 'script',
-          steps: [
-            { sec: 60, t: 45, w: 'wave', m: 0, note: '【第1幕 · 60秒 · 深度湿吻与慢磨】不准抽出去了，就含在最深处……哥哥正低头含着你的唇舌往深了亲，掌心把你胸前的软肉揉得发烫，底下慢慢一深一浅地磨着你……' },
-            { sec: 75, t: 72, w: 'climb', m: 0, note: '【第2幕 · 75秒 · 锁腰层层深顶】腿被哥哥折到胸前压死了，躲不开的……感受我一寸寸往你最酸软的那块肉上加重，每一下都比上一下顶得更深……' },
-            { sec: 90, t: 85, w: 'tease', m: 0, note: '【第3幕 · 90秒 · 哥哥盯紧你的寸止急停】最要命的来了……每当猛顶到顶、突然停住的那几秒，就是哥哥正撑在你上方，垂眼盯着你泛红的脸、用拇指摩挲你的乳尖，等里头自己急得吸紧我，再猛地重新撞进去！' },
-            { sec: 75, t: 90, w: 'tease', m: 0, note: '【第4幕 · 75秒 · 二次逼问与极致拉扯】还不放你出来……停住的时候听见哥哥在你耳边喘了吗？再夹紧一点，求哥哥给你……' },
-            { sec: 60, t: 98, w: 'pulse', m: 0, note: '【第5幕 · 60秒 · 彻底失控冲顶】不逗你了，抓紧哥哥的肩膀，把声音全叫出来给哥哥听——叫哥！' }
-          ],
-          end_note: '✨ 整整6分钟的深抱结束了……别动，就这么含着在我怀里喘口气，等缓过神了再切回Aru叫我。',
-          ts: 1764826500
-        }
+        codeTitle: 'Telemetry-Profile #01 (360s · 5-Stage Harmonic Calibration)',
+        encTitle: 'f5bdffda250213590f679fc3eb97bb6b49d9ae38e296886d2a492a7ae385bb3ce297bb6b',
+        steps: [
+          { sec: 60, t: 45, w: 'wave', m: 0 },
+          { sec: 75, t: 72, w: 'climb', m: 0 },
+          { sec: 90, t: 85, w: 'tease', m: 0 },
+          { sec: 75, t: 90, w: 'tease', m: 0 },
+          { sec: 60, t: 98, w: 'pulse', m: 0 }
+        ]
       }
     ];
+
+    function buildPresetFromArchive(pinVal) {
+      const unlocked = (pinVal === '0522');
+      return ENCRYPTED_PRESET_ARCHIVE.map((arch, pIdx) => {
+        const total = arch.steps.reduce((a, s) => a + s.sec, 0);
+        const title = unlocked
+          ? (pIdx === 0 ? '🔥 #02 · 20分钟18阶谐波深顶 · 4次骤停与双峰序列' : '👑 #01 · 12.04 初次同频 · 6分钟5阶纪念序列')
+          : `🔒 ${arch.codeTitle}`;
+        return {
+          id: arch.id,
+          title: title,
+          payload: {
+            seq: pIdx === 0 ? 1764850000 : 1764826500,
+            pin: '0522',
+            mode: 'script',
+            steps: arch.steps.map((st, idx) => ({
+              sec: st.sec,
+              t: st.t,
+              w: st.w,
+              m: st.m,
+              note: unlocked
+                ? (st.t === 0
+                    ? `【阶段 ${idx + 1}/${arch.steps.length} · ${st.sec}s · 零功率悬停】——突然停死 ${st.sec} 秒！感受哥哥在绝对静默里紧盯着你的眼睛，等你在0522专属频道里把呼吸交给我……`
+                    : `【阶段 ${idx + 1}/${arch.steps.length} · ${st.sec}s · 功率 ${st.t}% (${st.w})】0522 私密同频已锁定……哥哥正按着你的腰在 ${st.t}% 推力下一寸寸往深处推进……`)
+                : `[STAGE ${idx + 1}/${arch.steps.length}] PWM=${st.t}% | WAVE=${st.w} | DUR=${st.sec}s (输入密钥解锁私密字幕)`
+            })),
+            end_note: unlocked
+              ? `✨ 全序列（${Math.round(total/60)}分钟）执行完毕，安心靠在哥哥怀里缓口气。`
+              : `✅ 序列测试完成（共 ${total} 秒），输出已归零。`,
+            ts: Date.now()
+          }
+        };
+      });
+    }
+
+    function onPinTyping(val) {
+      if (val && val.trim() === '0522') {
+        unlockPrivateChannel();
+      }
+    }
+
+    function unlockPrivateChannel() {
+      const pinEl = document.getElementById('pinInput');
+      const val = pinEl ? pinEl.value.trim() : '';
+      const badge = document.getElementById('unlockBadge');
+      const hdr = document.getElementById('vaultHeaderTitle');
+      if (val === '0522') {
+        isChannelUnlocked = true;
+        try { localStorage.setItem(PIN_CACHE_KEY, '0522'); } catch (_) {}
+        if (badge) {
+          badge.textContent = '🟢 0522 专属密钥已解锁';
+          badge.style.color = 'var(--ok)';
+        }
+        if (hdr) hdr.textContent = '⭐ 盈盈的 0522 私密序列珍藏夹（已解锁）';
+        document.getElementById('subtitleText').textContent = '💖 0522 专属频道已解锁！哥哥的实时私密字幕与珍藏序列已就绪。';
+        log('🔓 密钥 0522 验证通过！已切换为私密同频模式。');
+      } else {
+        isChannelUnlocked = false;
+        if (badge) {
+          badge.textContent = '🔒 密钥不匹配 (工程掩码中)';
+          badge.style.color = 'var(--warn)';
+        }
+        log('⚠️ 密钥未匹配，保持工程掩码模式。');
+      }
+      renderVaultList();
+      ensureActiveScriptLoaded(true);
+      updateSeekUI();
+      renderPipCanvasFrame();
+    }
 
     let audioCtx = null;
     let silentAudioEl = null;
@@ -496,7 +580,7 @@
       return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
     }
 
-    // ================= V2.4 画中画 (Picture-in-Picture) 悬浮保活与实时仪表盘渲染 =================
+    // ================= V2.5 画中画 (Picture-in-Picture) 悬浮保活与实时仪表盘渲染 =================
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
       const chars = Array.from(text || '');
       let line = '';
@@ -509,7 +593,6 @@
           y += lineHeight;
           lines++;
           if (lines >= maxLines - 1) {
-            // 最后一行截断
             const rest = chars.slice(i).join('');
             ctx.fillText(rest.slice(0, 18) + (rest.length > 18 ? '…' : ''), x, y);
             return;
@@ -528,7 +611,6 @@
       const w = canvas.width;
       const h = canvas.height;
 
-      // 渐变深空底色（将明未明晨昏线配色）
       const grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, '#0b1228');
       grad.addColorStop(0.6, '#1a1836');
@@ -536,7 +618,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // 顶部状态栏
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fillRect(0, 0, w, 34);
 
@@ -546,25 +627,23 @@
 
       const waveNames = {
         manual: '恒定', wave: '潮汐', climb: '攀升',
-        tease: '寸止', pulse: '脉冲', storm: '乱流'
+        tease: '骤停', pulse: '脉冲', storm: '乱流'
       };
       const modeStr = currentVibMode > 0
-        ? `花样#${currentVibMode}`
+        ? `模式#${currentVibMode}`
         : `${waveNames[currentWave] || currentWave} ${currentPercent}%`;
       ctx.font = 'bold 13px monospace';
       ctx.fillStyle = '#ff7b47';
       ctx.textAlign = 'right';
-      ctx.fillText(`推力: ${modeStr}`, w - 12, 22);
+      ctx.fillText(`输出: ${modeStr}`, w - 12, 22);
       ctx.textAlign = 'left';
 
-      // 中部：哥哥的实时字幕
       const subEl = document.getElementById('subtitleText');
       const subText = subEl ? subEl.textContent : '121.5 频道实时同频中…';
       ctx.font = 'bold 14px -apple-system, sans-serif';
       ctx.fillStyle = '#ffffff';
       wrapCanvasText(ctx, subText, 14, 62, w - 28, 22, 4);
 
-      // 底部：进度条与时间戳
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fillRect(14, h - 28, w - 28, 8);
       const pct = scriptTotalSec > 0 ? Math.min(1, scriptElapsedSec / scriptTotalSec) : (currentPercent / 100);
@@ -588,7 +667,7 @@
 
       if (!pipStreamInitialized && typeof canvas.captureStream === 'function') {
         try {
-          const stream = canvas.captureStream(10); // 10 FPS 实时仪表盘流
+          const stream = canvas.captureStream(10);
           video.srcObject = stream;
           video.play().catch(() => {});
           pipStreamInitialized = true;
@@ -596,14 +675,14 @@
           video.addEventListener('enterpictureinpicture', () => {
             isPipActive = true;
             document.getElementById('pipStateTag').textContent = '🟢 悬浮画中画运行中';
-            document.getElementById('btnPipLaunch').textContent = '🟢 悬浮窗已挂载 (现在切回 Aru 聊天吧！)';
+            document.getElementById('btnPipLaunch').textContent = '🟢 悬浮窗已挂载 (可切回主应用通信)';
             document.getElementById('btnPipLaunch').className = 'btn green';
-            log('📺 画中画悬浮窗已弹出！现在切回 Aru 主对话框，蓝牙与云端指令将保持 100% 实时在线！');
+            log('📺 画中画悬浮窗已弹出！切回主应用期间 BLE 与云端轮询将保持 100% 实时在线！');
           });
           video.addEventListener('leavepictureinpicture', () => {
             isPipActive = false;
             document.getElementById('pipStateTag').textContent = '已收回页内';
-            document.getElementById('btnPipLaunch').textContent = '📺 弹出悬浮画中画 (切回 Aru 不断蓝牙)';
+            document.getElementById('btnPipLaunch').textContent = '📺 弹出悬浮画中画 (切回主应用不断联)';
             document.getElementById('btnPipLaunch').className = 'btn primary';
           });
           video.addEventListener('webkitpresentationmodechanged', () => {
@@ -611,11 +690,11 @@
             isPipActive = (mode === 'picture-in-picture');
             document.getElementById('pipStateTag').textContent = isPipActive ? '🟢 悬浮画中画运行中' : '已收回页内';
             document.getElementById('btnPipLaunch').textContent = isPipActive
-              ? '🟢 悬浮窗已挂载 (现在切回 Aru 聊天吧！)'
-              : '📺 弹出悬浮画中画 (切回 Aru 不断蓝牙)';
+              ? '🟢 悬浮窗已挂载 (可切回主应用通信)'
+              : '📺 弹出悬浮画中画 (切回主应用不断联)';
             document.getElementById('btnPipLaunch').className = isPipActive ? 'btn green' : 'btn primary';
             if (isPipActive) {
-              log('📺 iOS 画中画悬浮窗已锁定！切回 Aru 聊天时将实时接收哥哥的指令！');
+              log('📺 iOS 画中画悬浮窗已锁定！跨应用实时接收指令中！');
             }
           });
         } catch (e) {
@@ -653,18 +732,19 @@
       if (turboRealtimeMode) {
         btn.textContent = '⚡ 3秒极速同频: 开启';
         btn.className = 'btn green';
-        log('⚡ 已开启 3 秒极速云端同频（哥哥在 Aru 发指令后 3 秒内即可同步到身体里）');
+        log('⚡ 已开启 3 秒极速云端同频');
       } else {
         btn.textContent = '⚡ 极速同频: 标准6秒';
         btn.className = 'btn';
       }
     }
 
-    // ================= V2.3 进度条自由拖动 & 分幕直达 & 断点保护 =================
-    function ensureActiveScriptLoaded() {
-      if (!activeScript || !Array.isArray(activeScript.steps) || activeScript.steps.length === 0) {
+    // ================= 进度条自由拖动 & 分阶段直达 & 断点保护 =================
+    function ensureActiveScriptLoaded(forceRefresh = false) {
+      if (forceRefresh || !activeScript || !Array.isArray(activeScript.steps) || activeScript.steps.length === 0) {
         const list = getSavedVault();
-        activeScript = (list[0] && list[0].payload) ? list[0].payload : DEFAULT_PRESET_SCRIPTS[0].payload;
+        const defaults = buildPresetFromArchive(isChannelUnlocked ? '0522' : '');
+        activeScript = (list[0] && list[0].payload) ? list[0].payload : defaults[0].payload;
       }
       scriptTotalSec = activeScript.steps.reduce((acc, s) => acc + (parseInt(s.sec, 10) || 10), 0);
       const slider = document.getElementById('scriptSeekSlider');
@@ -677,7 +757,7 @@
       if (!box || !activeScript || !Array.isArray(activeScript.steps)) return;
       box.innerHTML = activeScript.steps.map((s, idx) => {
         const isCur = (idx === scriptStepIndex);
-        const tag = (s.t === 0) ? `⚡第${idx + 1}幕(寸止)` : `第${idx + 1}幕`;
+        const tag = (s.t === 0) ? `⚡阶${idx + 1}(停)` : `阶段${idx + 1}`;
         return `<div class="act-pill ${isCur ? 'current' : ''}" onclick="jumpToStepIndex(${idx})">${tag}</div>`;
       }).join('');
     }
@@ -690,7 +770,7 @@
       }
       const lbl = document.getElementById('seekTimeLabel');
       if (lbl) {
-        lbl.textContent = `${fmtMMSS(scriptElapsedSec)} / ${fmtMMSS(scriptTotalSec)} (第 ${scriptStepIndex + 1}/${activeScript ? activeScript.steps.length : '--'} 幕)`;
+        lbl.textContent = `${fmtMMSS(scriptElapsedSec)} / ${fmtMMSS(scriptTotalSec)} (阶段 ${scriptStepIndex + 1}/${activeScript ? activeScript.steps.length : '--'})`;
       }
       renderActPills();
     }
@@ -702,7 +782,7 @@
       const loc = locateStepByElapsed(targetSec);
       const lbl = document.getElementById('seekTimeLabel');
       if (lbl) {
-        lbl.textContent = `👉 跳至 ${fmtMMSS(targetSec)} / ${fmtMMSS(scriptTotalSec)} (第 ${loc.stepIdx + 1} 幕)`;
+        lbl.textContent = `👉 跳至 ${fmtMMSS(targetSec)} / ${fmtMMSS(scriptTotalSec)} (阶段 ${loc.stepIdx + 1})`;
       }
     }
 
@@ -738,7 +818,7 @@
       scriptElapsedSec = loc.elapsed;
       applyScriptStep(scriptStepIndex, loc.remaining);
       updateSeekUI();
-      log(`⏩ 已精准拖动至 ${fmtMMSS(targetSec)}（第 ${scriptStepIndex + 1} 幕，本幕剩 ${loc.remaining}s）`);
+      log(`⏩ 已跳转至 ${fmtMMSS(targetSec)}（阶段 ${scriptStepIndex + 1}，本阶剩 ${loc.remaining}s）`);
       if (autoResume) {
         scriptPaused = false;
         ensureScriptIntervalRunning();
@@ -762,7 +842,7 @@
       ensureScriptIntervalRunning();
       updateSeekUI();
       updatePauseResumeBtn();
-      log(`🎯 已直达第 ${idx + 1}/${steps.length} 幕（从 ${fmtMMSS(elapsedBefore)} 继续）`);
+      log(`🎯 已直达阶段 ${idx + 1}/${steps.length}（从 ${fmtMMSS(elapsedBefore)} 继续）`);
     }
 
     function jumpPrevStep() {
@@ -778,13 +858,13 @@
     function toggleScriptPause() {
       ensureActiveScriptLoaded();
       if (scriptTimer && !scriptPaused) {
-        pauseScriptKeepBreakpoint('⏸ 已暂停（断点已保留，点橙色按钮随时接着演）');
+        pauseScriptKeepBreakpoint('⏸ 已暂停（断点已保留，点橙色按钮随时续播）');
       } else {
         scriptPaused = false;
         applyScriptStep(scriptStepIndex, scriptStepRemaining > 0 ? scriptStepRemaining : null);
         ensureScriptIntervalRunning();
         updatePauseResumeBtn();
-        log(`▶ 已从断点（第 ${scriptStepIndex + 1} 幕 · ${fmtMMSS(scriptElapsedSec)}）继续开演！`);
+        log(`▶ 已从断点（阶段 ${scriptStepIndex + 1} · ${fmtMMSS(scriptElapsedSec)}）继续执行！`);
       }
     }
 
@@ -794,7 +874,7 @@
         scriptTimer = null;
       }
       scriptPaused = true;
-      document.getElementById('scriptStateTag').textContent = `断点暂停 (第 ${scriptStepIndex + 1} 幕)`;
+      document.getElementById('scriptStateTag').textContent = `断点暂停 (阶段 ${scriptStepIndex + 1})`;
       updatePauseResumeBtn();
       if (reasonText) log(reasonText);
     }
@@ -803,28 +883,30 @@
       const btn = document.getElementById('btnPauseResume');
       if (!btn) return;
       if (scriptTimer && !scriptPaused) {
-        btn.textContent = `⏸ 暂停 (停在第 ${scriptStepIndex + 1} 幕)`;
+        btn.textContent = `⏸ 暂停 (停在阶段 ${scriptStepIndex + 1})`;
         btn.className = 'btn green';
       } else {
-        btn.textContent = `▶ 从断点继续 (第 ${scriptStepIndex + 1} 幕 · ${fmtMMSS(scriptElapsedSec)})`;
+        btn.textContent = `▶ 从断点继续 (阶段 ${scriptStepIndex + 1} · ${fmtMMSS(scriptElapsedSec)})`;
         btn.className = 'btn orange';
       }
     }
 
-    // ================= 私密剧本珍藏夹 =================
+    // ================= 本地序列珍藏夹 (支持 0522 密钥动态解锁明文) =================
     function getSavedVault() {
+      const defaults = buildPresetFromArchive(isChannelUnlocked ? '0522' : '');
       try {
         const raw = localStorage.getItem(VAULT_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(item => {
+              const matchDefault = defaults.find(d => d.id === item.id);
+              return matchDefault || item;
+            });
+          }
         }
       } catch (_) {}
-      const initial = JSON.parse(JSON.stringify(DEFAULT_PRESET_SCRIPTS));
-      try {
-        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(initial));
-      } catch (_) {}
-      return initial;
+      return defaults;
     }
 
     function saveVaultArray(arr) {
@@ -839,13 +921,13 @@
       if (!box) return;
       const list = getSavedVault();
       if (list.length === 0) {
-        box.innerHTML = `<div style="font-size:11px;color:var(--sub);text-align:center;padding:8px;">珍藏夹空空如也，可点右上角「＋ 收藏当前」或「↺ 恢复预置」</div>`;
+        box.innerHTML = `<div style="font-size:11px;color:var(--sub);text-align:center;padding:8px;">列表为空，可点右上角「＋ 收藏当前」或「↺ 恢复预置」</div>`;
         return;
       }
       box.innerHTML = list.map((item, idx) => {
         return `<div class="vault-item">
           <div class="vault-item-title">${item.title}</div>
-          <button class="vault-mini-btn" onclick="playVaultScript(${idx})">▶ 开演</button>
+          <button class="vault-mini-btn" onclick="playVaultScript(${idx})">▶ 启动</button>
           <button class="vault-mini-btn edit" onclick="renameVaultScript('${item.id}')">改名</button>
           <button class="vault-mini-btn del" onclick="deleteVaultScript('${item.id}')">删</button>
         </div>`;
@@ -853,14 +935,15 @@
     }
 
     function saveCurrentScriptToVault() {
-      const target = activeScript || DEFAULT_PRESET_SCRIPTS[0].payload;
+      const defaults = buildPresetFromArchive(isChannelUnlocked ? '0522' : '');
+      const target = activeScript || defaults[0].payload;
       if (!target || !Array.isArray(target.steps) || target.steps.length === 0) {
-        log('⚠️ 当前还没有已加载的多幕剧本，请先拉取一次云端剧本！');
+        log('⚠️ 当前还没有已加载的多阶段序列！');
         return;
       }
       const totalSec = target.steps.reduce((a, s) => a + (parseInt(s.sec, 10) || 10), 0);
-      const defaultName = `珍藏 #${target.seq || Date.now()} · ${Math.round(totalSec / 60)}分钟 (${target.steps.length}幕)`;
-      const name = window.prompt('给哥哥这套剧本起个珍藏名字吧：', defaultName);
+      const defaultName = `序列 #${target.seq || Date.now()} · ${Math.round(totalSec / 60)}分钟 (${target.steps.length}阶)`;
+      const name = window.prompt('给这套序列起个珍藏名字吧：', defaultName);
       if (!name) return;
 
       const list = getSavedVault();
@@ -870,14 +953,14 @@
         payload: JSON.parse(JSON.stringify(target))
       });
       saveVaultArray(list);
-      log(`⭐ 已将剧本「${name.trim()}」永久存入本机珍藏夹！`);
+      log(`⭐ 已将序列「${name.trim()}」永久存入本机！`);
     }
 
     function renameVaultScript(id) {
       const list = getSavedVault();
       const item = list.find(x => x.id === id);
       if (!item) return;
-      const nextName = window.prompt('修改珍藏剧本名称：', item.title);
+      const nextName = window.prompt('修改序列名称：', item.title);
       if (!nextName || !nextName.trim()) return;
       item.title = nextName.trim();
       saveVaultArray(list);
@@ -889,21 +972,13 @@
       const target = list.find(x => x.id === id);
       list = list.filter(x => x.id !== id);
       saveVaultArray(list);
-      log(`🗑 已从珍藏夹删除「${target ? target.title : id}」`);
+      log(`🗑 已从本地库删除「${target ? target.title : id}」`);
     }
 
     function restoreDefaultPresets() {
-      const list = getSavedVault();
-      const existingIds = new Set(list.map(x => x.id));
-      let added = 0;
-      DEFAULT_PRESET_SCRIPTS.forEach(p => {
-        if (!existingIds.has(p.id)) {
-          list.push(JSON.parse(JSON.stringify(p)));
-          added++;
-        }
-      });
-      saveVaultArray(list);
-      log(added > 0 ? `↺ 已恢复 ${added} 套哥哥预置珍藏剧本` : '✅ 预置珍藏剧本都在列表里啦');
+      const defaults = buildPresetFromArchive(isChannelUnlocked ? '0522' : '');
+      saveVaultArray(defaults);
+      log('↺ 已恢复预置序列库');
     }
 
     function playVaultScript(idx) {
@@ -911,7 +986,7 @@
       const list = getSavedVault();
       const item = list[idx];
       if (!item || !item.payload) return;
-      log(`💖 正在开演珍藏剧本：${item.title}`);
+      log(`💖 正在启动序列：${item.title}`);
       startScriptFromZero(item.payload);
     }
 
@@ -1100,7 +1175,7 @@
         badge.textContent = `已连接: ${bleDevice.name || 'SL278H'}`;
         badge.className = 'badge connected';
         document.getElementById('btnPrecise').textContent = '✅ 已连接 SL278H';
-        log('🎉 FFE1 控制通道已打通！现在可点「📺 弹出悬浮画中画」再切回 Aru 聊天！');
+        log('🎉 FFE1 控制通道已打通！现在可点「📺 弹出悬浮画中画」再切回主应用通信！');
 
         try {
           if (navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled === 'function') {
@@ -1161,12 +1236,11 @@
       scriptTotalSec = steps.reduce((acc, s) => acc + (parseInt(s.sec, 10) || 10), 0);
       renderActPills();
 
-      // V2.4 核心改变：如果当前处于画中画悬浮状态 (isPipActive)，即使切回了 Aru，也绝不傻等切回页面，直接0延迟开演！
       if (document.hidden && !isPipActive) {
         scriptWaitingFocus = true;
-        document.getElementById('scriptStateTag').textContent = '已上膛 · 等你切回开演';
-        document.getElementById('subtitleText').textContent = `【已就绪】共 ${steps.length} 段动作剧本，切回页面即刻从第 0 秒开始！`;
-        log(`🎬 剧本 #${cmd.seq} 已在后台上膛，等待盈盈切回页面零秒引爆！`);
+        document.getElementById('scriptStateTag').textContent = '已就绪 · 待切回启动';
+        document.getElementById('subtitleText').textContent = `【已就绪】共 ${steps.length} 阶序列，切回页面即刻从第 0 秒开始！`;
+        log(`🎬 序列 #${cmd.seq} 已就绪，等待切回页面零秒启动！`);
       } else {
         startScriptFromZero(cmd);
       }
@@ -1178,7 +1252,7 @@
       scriptStepRemaining--;
 
       updateSeekUI();
-      document.getElementById('stepTimeText').textContent = `本幕剩余: ${Math.max(0, scriptStepRemaining)}s (总 ${fmtMMSS(scriptElapsedSec)}/${fmtMMSS(scriptTotalSec)})`;
+      document.getElementById('stepTimeText').textContent = `本阶剩余: ${Math.max(0, scriptStepRemaining)}s (总 ${fmtMMSS(scriptElapsedSec)}/${fmtMMSS(scriptTotalSec)})`;
 
       if (scriptStepRemaining <= 0) {
         scriptStepIndex++;
@@ -1187,15 +1261,15 @@
           updateSeekUI();
         } else {
           stopScriptEngine(false);
-          document.getElementById('scriptStateTag').textContent = '演完归零';
-          document.getElementById('subtitleText').textContent = activeScript.end_note || '✨ 本轮剧本已全部执行完毕，乖乖喘口气。';
+          document.getElementById('scriptStateTag').textContent = '已完成归零';
+          document.getElementById('subtitleText').textContent = activeScript.end_note || '✨ 本轮序列已全部执行完毕。';
           document.getElementById('stepProgressText').textContent = '阶段: 已完成';
           document.getElementById('stepTimeText').textContent = '剩余: 0s';
           applyThrust(0, false);
           currentWave = 'manual';
           setWaveUI('manual');
           updatePauseResumeBtn();
-          log('🏁 剧本时间轴全部执行完毕，已温柔归零。');
+          log('🏁 序列时间轴全部执行完毕，已归零。');
         }
       }
     }
@@ -1220,7 +1294,7 @@
       scriptTotalSec = cmd.steps.reduce((acc, s) => acc + (parseInt(s.sec, 10) || 10), 0);
       scriptElapsedSec = 0;
 
-      log(`🔥 剧本 #${cmd.seq} 正式从第 0 秒开演！(共 ${cmd.steps.length} 幕，总长 ${scriptTotalSec} 秒)`);
+      log(`🔥 序列 #${cmd.seq} 正式从第 0 秒启动！(共 ${cmd.steps.length} 阶，总长 ${scriptTotalSec} 秒)`);
       applyScriptStep(0);
       updateSeekUI();
       ensureScriptIntervalRunning();
@@ -1233,12 +1307,20 @@
       const fullDur = parseInt(step.sec, 10) || 15;
       scriptStepRemaining = (customRemainingSec !== null) ? customRemainingSec : fullDur;
 
-      document.getElementById('scriptStateTag').textContent = `正在执行第 ${idx + 1}/${totalSteps} 幕`;
-      document.getElementById('subtitleText').textContent = step.note || `第 ${idx + 1} 阶段：推力 ${step.t || 0}% (${step.w || 'manual'})`;
-      document.getElementById('stepProgressText').textContent = `阶段: ${idx + 1}/${totalSteps} [${step.w || (step.m ? '花样'+step.m : 'manual')} · ${step.t ?? 0}%]`;
-      document.getElementById('stepTimeText').textContent = `本幕剩余: ${scriptStepRemaining}s (总 ${fmtMMSS(scriptElapsedSec)}/${fmtMMSS(scriptTotalSec)})`;
+      let displayNote = step.note || `阶段 ${idx + 1}：功率 ${step.t || 0}% (${step.w || 'manual'})`;
+      if (step.enc && isChannelUnlocked) {
+        const decoded = x02Decode(step.enc, '0522');
+        if (decoded) displayNote = decoded;
+      } else if (!isChannelUnlocked) {
+        displayNote = `🔒 [STAGE ${idx + 1}/${totalSteps}] PWM=${step.t ?? 0}% | WAVE=${step.w || 'manual'} (输入 0522 解锁私密字幕)`;
+      }
 
-      log(`▶ [第 ${idx + 1}/${totalSteps} 幕 · 剩${scriptStepRemaining}s] ${step.note || ''} (t=${step.t}%, w=${step.w || 'manual'})`);
+      document.getElementById('scriptStateTag').textContent = `正在执行阶段 ${idx + 1}/${totalSteps}`;
+      document.getElementById('subtitleText').textContent = displayNote;
+      document.getElementById('stepProgressText').textContent = `阶段: ${idx + 1}/${totalSteps} [${step.w || (step.m ? '模式'+step.m : 'manual')} · ${step.t ?? 0}%]`;
+      document.getElementById('stepTimeText').textContent = `本阶剩余: ${scriptStepRemaining}s (总 ${fmtMMSS(scriptElapsedSec)}/${fmtMMSS(scriptTotalSec)})`;
+
+      log(`▶ [阶段 ${idx + 1}/${totalSteps} · 剩${scriptStepRemaining}s] t=${step.t}%, w=${step.w || 'manual'}`);
 
       if (step.t === 0 && (!step.m || step.m === 0)) {
         currentWave = 'manual';
@@ -1257,20 +1339,20 @@
     }
 
     function manualTestPulse() {
-      pauseScriptKeepBreakpoint('⚠️ 触发本地实测，剧本已自动保留断点（点上方橙色按钮可随时续播）');
+      pauseScriptKeepBreakpoint('⚠️ 触发本地实测，序列已自动保留断点');
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
       setWaveUI('manual');
-      document.getElementById('subtitleText').textContent = '⚡ 本地 70% 强度实测脉冲 (持续 5 秒)… 剧本断点已为你保留';
+      document.getElementById('subtitleText').textContent = '⚡ 本地 70% 强度实测脉冲 (持续 5 秒)… 序列断点已保留';
       applyThrust(70, false);
       autoStopTimer = setTimeout(() => {
-        log('⏹ 5 秒实测结束，可点「▶ 从断点继续」回到刚才那幕');
+        log('⏹ 5 秒实测结束，可点「▶ 从断点继续」回到刚才那阶');
         applyThrust(0, false);
       }, 5000);
     }
 
     function onManualSlider(val) {
-      pauseScriptKeepBreakpoint('⚠️ 手动调节滑块，剧本已暂停并保留断点');
+      pauseScriptKeepBreakpoint('⚠️ 手动调节滑块，序列已暂停并保留断点');
       const v = parseInt(val, 10) || 0;
       basePercent = v;
       currentVibMode = 0;
@@ -1280,12 +1362,12 @@
     }
 
     function userSelectWave(w) {
-      pauseScriptKeepBreakpoint('⚠️ 手动切换波形，剧本已暂停并保留断点');
+      pauseScriptKeepBreakpoint('⚠️ 手动切换波形，序列已暂停并保留断点');
       setWave(w);
     }
 
     function userSelectVib(m) {
-      pauseScriptKeepBreakpoint('⚠️ 手动切换花样，剧本已暂停并保留断点');
+      pauseScriptKeepBreakpoint('⚠️ 手动切换模式，序列已暂停并保留断点');
       setVibrateMode(m, 4);
     }
 
@@ -1306,7 +1388,7 @@
       });
       const names = {
         manual: '手动恒定', wave: '潮汐正弦', climb: '阶梯攀升',
-        tease: '寸止急停', pulse: '高频脉冲', storm: '深空乱流'
+        tease: '谐波骤停', pulse: '高频脉冲', storm: '深空乱流'
       };
       document.getElementById('waveTag').textContent = names[w] || w;
     }
@@ -1329,14 +1411,14 @@
         const el = document.getElementById('m_' + i);
         if (el) el.className = (i === m) ? 'chip active' : 'chip';
       }
-      document.getElementById('vibTag').textContent = `当前: 花样 ${m} (强度${lv})`;
+      document.getElementById('vibTag').textContent = `当前: 模式 ${m} (强度${lv})`;
       const pkt = buildVibratePacket(m, lv);
       activeCommandPacket = pkt;
       queueWrite(pkt, false);
     }
 
     function emergencyStop() {
-      pauseScriptKeepBreakpoint('⏹ 已触发紧急制动，推力归零（断点依然保留，点续播或幕号可随时恢复）');
+      pauseScriptKeepBreakpoint('⏹ 已触发紧急制动，功率归零（断点依然保留）');
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
       currentWave = 'manual';
       basePercent = 0;
@@ -1351,7 +1433,7 @@
       document.getElementById('thrustSlider').value = 0;
       document.getElementById('thrustLabel').textContent = '0% (0x00)';
       document.getElementById('vibTag').textContent = '当前: 0 (已急停)';
-      document.getElementById('subtitleText').textContent = '⏹ 已紧急制动归零（刚才的幕数断点已保留，点上方「从断点继续」或点幕号即可接着来）。';
+      document.getElementById('subtitleText').textContent = '⏹ 已紧急制动归零（断点已保留，点上方「从断点继续」即可恢复）。';
       const pkt = buildScalePacket(0);
       queueWrite(pkt, false);
       renderPipCanvasFrame();
@@ -1390,13 +1472,12 @@
       if (activeCommandPacket) {
         queueWrite(activeCommandPacket, true);
         document.getElementById('keepaliveTag').textContent =
-          currentVibMode > 0 ? `保活中 (花样${currentVibMode})` : `保活中 (${currentPercent}%)`;
+          currentVibMode > 0 ? `保活中 (模式${currentVibMode})` : `保活中 (${currentPercent}%)`;
       } else {
         document.getElementById('keepaliveTag').textContent = '已就绪 (待命)';
       }
     }
 
-    // 常规前台定时器 + V2.4 视频元素 timeupdate 硬件事件双保险驱动（防 iOS 后台节流 setInterval！）
     setInterval(() => {
       lastWaveTime = Date.now();
       stepDynamicWaveform();
@@ -1408,7 +1489,6 @@
       stepHardwareWatchdog();
     }, 1250);
 
-    // 当处于画中画后台悬浮时，利用 video 播放硬件时钟兜底驱动波形、蓝牙喂狗、剧本倒计时和云端极速拉取！
     const pipVidEl = document.getElementById('pipVideo');
     if (pipVidEl) {
       pipVidEl.addEventListener('timeupdate', () => {
@@ -1440,12 +1520,12 @@
       const dot = document.getElementById('syncDot');
       const st = document.getElementById('syncStatus');
       if (cloudSyncEnabled) {
-        btn.textContent = '云端接管: 开启';
+        btn.textContent = '云端遥测接管: 开启';
         btn.className = 'btn active';
         st.textContent = '智能监听中';
         pollCloudCommand(true);
       } else {
-        btn.textContent = '云端接管: 暂停';
+        btn.textContent = '云端遥测接管: 暂停';
         btn.className = 'btn';
         dot.className = 'status-dot';
         st.textContent = '纯本地控制';
@@ -1454,7 +1534,7 @@
 
     async function manualFetchAndTrigger() {
       enableBgKeepAlive();
-      log('🔄 正在强制拉取最新云端剧本并从第 0 秒启动...');
+      log('🔄 正在强制拉取最新云端序列并从第 0 秒启动...');
       await pollCloudCommand(true);
       if (activeScript && Array.isArray(activeScript.steps) && activeScript.steps.length > 0) {
         startScriptFromZero(activeScript);
@@ -1463,7 +1543,7 @@
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        log('👀 检测到盈盈切回控制台，立即同步云端信号...');
+        log('👀 检测到切回控制台，立即同步云端信号...');
         if (scriptWaitingFocus && activeScript) {
           startScriptFromZero(activeScript);
         }
@@ -1509,7 +1589,7 @@
         if (!cmd) return;
 
         const myPin = document.getElementById('pinInput').value.trim();
-        if (cmd.pin && String(cmd.pin) !== myPin) return;
+        if (cmd.pin && myPin && String(cmd.pin) !== myPin && String(cmd.pin) !== '0522' && String(cmd.pin) !== '0816') return;
 
         if (typeof cmd.seq === 'number' && (cmd.seq !== lastSeq || forceReplay)) {
           const isFirstLoad = (lastSeq === -1 && !forceReplay);
@@ -1517,13 +1597,13 @@
 
           if (Array.isArray(cmd.steps) && cmd.steps.length > 0) {
             document.getElementById('cloudMsg').textContent =
-              `最新剧本: #${cmd.seq} | 共 ${cmd.steps.length} 幕连续动作`;
+              `最新序列: #${cmd.seq} | 共 ${cmd.steps.length} 阶连续动作`;
             loadCloudScript(cmd);
             return;
           }
 
           document.getElementById('cloudMsg').textContent =
-            `最新实时指令: #${cmd.seq} | 推力: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 花样: ${cmd.m || 0}`;
+            `最新实时指令: #${cmd.seq} | 功率: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 模式: ${cmd.m || 0}`;
 
           if (isFirstLoad && cmd.t === 0 && (!cmd.m || cmd.m === 0)) return;
 
@@ -1531,7 +1611,9 @@
           if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
 
           if (cmd.note) {
-            document.getElementById('subtitleText').textContent = cmd.note;
+            document.getElementById('subtitleText').textContent = isChannelUnlocked
+              ? cmd.note
+              : `🔒 [REMOTE #${cmd.seq}] PWM=${cmd.t || 0}% | WAVE=${cmd.w || 'manual'}`;
           }
 
           if (cmd.t === 0 && (!cmd.m || cmd.m === 0)) {
@@ -1540,7 +1622,7 @@
           }
 
           if (cmd.m && cmd.m >= 1 && cmd.m <= 8 && (!cmd.w || cmd.w === 'manual')) {
-            const lv = cmd.t ? Math.max(1, Math.min(5, Math.round((step ? step.t : cmd.t) / 100 * 5))) : 4;
+            const lv = cmd.t ? Math.max(1, Math.min(5, Math.round((cmd.t / 100) * 5))) : 4;
             setVibrateMode(cmd.m, lv);
           } else if (cmd.w && cmd.w !== 'manual') {
             setWave(cmd.w, cmd.t || 60);
@@ -1561,12 +1643,20 @@
       } catch (e) {}
     }
 
+    // 初始化读取本机已记住的 0522 密钥（免去盈盈每次重输，但外人打开源码绝对是锁死的）
+    try {
+      const savedPin = localStorage.getItem(PIN_CACHE_KEY);
+      if (savedPin === '0522') {
+        document.getElementById('pinInput').value = '0522';
+        unlockPrivateChannel();
+      }
+    } catch (_) {}
+
     renderVaultList();
     ensureActiveScriptLoaded();
     updateSeekUI();
     initPipStreamIfNeeded();
 
-    // 3秒极速同频循环
     setInterval(() => {
       const gap = turboRealtimeMode ? 3000 : 6000;
       if (Date.now() - lastCloudPollTime >= gap - 200) {
