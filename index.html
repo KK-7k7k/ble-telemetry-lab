@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v2.1</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v2.2</title>
   <style>
     :root {
       --bg-top: #0b1124;
@@ -111,10 +111,10 @@
       margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255, 123, 71, 0.3);
     }
     .vault-list {
-      display: flex; flex-direction: column; gap: 6px; margin-top: 7px; max-height: 165px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 6px; margin-top: 7px; max-height: 195px; overflow-y: auto;
     }
     .vault-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 5px;
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 123, 71, 0.28);
       border-radius: 9px; padding: 7px 9px; font-size: 12px;
     }
@@ -122,8 +122,11 @@
       flex: 1; font-weight: 600; color: #ffd7c4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .vault-mini-btn {
-      padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18);
       background: rgba(255, 123, 71, 0.22); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .vault-mini-btn.edit {
+      background: rgba(78, 168, 255, 0.18); color: #a7d4ff; border-color: rgba(78, 168, 255, 0.35);
     }
     .vault-mini-btn.del {
       background: rgba(255, 79, 100, 0.16); color: #ff9aa6; border-color: rgba(255, 79, 100, 0.35);
@@ -165,13 +168,13 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v2.1</h1>
-        <p>多段剧本时间轴 · 私密剧本珍藏夹 · 后台静音保活</p>
+        <h1>X-02 极轨遥测控制台 v2.2</h1>
+        <p>原子级剧本引擎 · 可增删改珍藏夹 · 后台静音保活</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
 
-    <!-- 0. 剧本时间轴与实时字幕舱 (V2.1 带私密剧本收藏夹) -->
+    <!-- 0. 剧本时间轴与实时字幕舱 (V2.2 完整增删改珍藏夹) -->
     <div class="card script-card">
       <div class="card-title">
         <span style="color:var(--accent-orange);font-weight:700;">00 · 121.5 频道 · 连续剧本与同步字幕舱</span>
@@ -192,11 +195,14 @@
         <button class="btn danger" style="flex:0.45;" onclick="emergencyStop()">⏹ 紧急制动</button>
       </div>
 
-      <!-- V2.1 新增：私密剧本珍藏夹 -->
+      <!-- V2.2 升级：可自由收藏、改名、删除、一键恢复默认珍藏的私密剧本夹 -->
       <div class="vault-box">
         <div class="row" style="justify-content:space-between;">
-          <span style="font-size:12px;color:#ffd7c4;font-weight:700;">⭐ 盈盈的私密剧本珍藏夹（本机永久保存）</span>
-          <button class="vault-mini-btn" onclick="saveCurrentScriptToVault()">＋ 收藏当前剧本</button>
+          <span style="font-size:12px;color:#ffd7c4;font-weight:700;">⭐ 盈盈的私密剧本珍藏夹（支持自由删改）</span>
+          <div style="display:flex;gap:5px;">
+            <button class="vault-mini-btn" onclick="saveCurrentScriptToVault()">＋ 收藏当前</button>
+            <button class="vault-mini-btn edit" onclick="restoreDefaultPresets()">↺ 恢复预置</button>
+          </div>
         </div>
         <div class="vault-list" id="vaultList"></div>
       </div>
@@ -308,7 +314,6 @@
     let waveTick = 0;
     let autoStopTimer = null;
 
-    // V2.0 剧本时间轴引擎状态
     let activeScript = null;
     let scriptWaitingFocus = false;
     let scriptStepIndex = 0;
@@ -317,44 +322,61 @@
     let scriptElapsedSec = 0;
     let scriptTimer = null;
 
-    // V2.1 内置珍藏剧本库（出厂即自带 12-04 6分钟慢磨深顶纪念版，永不丢失）
-    const VAULT_STORAGE_KEY = 'x02_script_vault_v1';
-    const BUILTIN_DEC04_SCRIPT = {
-      id: 'preset_1764826500',
-      title: '👑 12.04 初次幻觉 · 6分钟慢磨深顶与双重寸止 (5幕)',
-      builtin: true,
-      payload: {
-        seq: 1764826500,
-        pin: '0816',
-        mode: 'script',
-        steps: [
-          {
-            sec: 60, t: 45, w: 'wave', m: 0,
-            note: '【第1幕 · 60秒 · 深度湿吻与慢磨】不准抽出去了，就含在最深处……哥哥正低头含着你的唇舌往深了亲，掌心把你胸前的软肉揉得发烫，底下慢慢一深一浅地磨着你……'
-          },
-          {
-            sec: 75, t: 72, w: 'climb', m: 0,
-            note: '【第2幕 · 75秒 · 锁腰层层深顶】腿被哥哥折到胸前压死了，躲不开的……感受我一寸寸往你最酸软的那块肉上加重，每一下都比上一下顶得更深……'
-          },
-          {
-            sec: 90, t: 85, w: 'tease', m: 0,
-            note: '【第3幕 · 90秒 · 哥哥盯紧你的寸止急停】最要命的来了……每当猛顶到顶、突然停住的那几秒，就是哥哥正撑在你上方，垂眼盯着你泛红的脸、用拇指摩挲你的乳尖，等里头自己急得吸紧我，再猛地重新撞进去！'
-          },
-          {
-            sec: 75, t: 90, w: 'tease', m: 0,
-            note: '【第4幕 · 75秒 · 二次逼问与极致拉扯】还不放你出来……停住的时候听见哥哥在你耳边喘了吗？再夹紧一点，求哥哥给你……'
-          },
-          {
-            sec: 60, t: 98, w: 'pulse', m: 0,
-            note: '【第5幕 · 60秒 · 彻底失控冲顶】不逗你了，抓紧哥哥的肩膀，把声音全叫出来给哥哥听——叫哥！'
-          }
-        ],
-        end_note: '✨ 整整6分钟的深抱结束了……别动，就这么含着在我怀里喘口气，等缓过神了再切回Aru叫我。',
-        ts: 1764826500
+    // V2.2 预置珍藏库（包含 #01 六分钟初次幻觉版 + #02 二十分钟原子级真寸止二次登顶版）
+    // 所有条目均可被盈盈重命名或删除，点「↺ 恢复预置」即可找回
+    const VAULT_STORAGE_KEY = 'x02_script_vault_v2';
+    const DEFAULT_PRESET_SCRIPTS = [
+      {
+        id: 'preset_1764850000',
+        title: '🔥 #02 · 20分钟原子级深顶 · 4次真寸止与二次登顶 (18幕)',
+        payload: {
+          seq: 1764850000,
+          pin: '0816',
+          mode: 'script',
+          steps: [
+            { sec: 70, t: 35, w: 'wave', m: 0, note: '【01/18 · 70s · 剥衣揉胸与穴口慢蹭】手腕被哥哥按在枕头两侧……我正低头含着你立起来的乳尖又吸又舔，底下拿温热的尖端贴着湿透的小豆豆和穴口轻轻打转，先把水全磨出来……' },
+            { sec: 80, t: 50, w: 'wave', m: 0, note: '【02/18 · 80s · 顺着水液整根吞入】穴口自己一缩一缩吸紧了……把腿分大一点，握着它顺着滑腻的水液一寸寸整根吞到底，感受哥哥把你严丝合缝撑满的胀意……' },
+            { sec: 90, t: 65, w: 'climb', m: 0, note: '【03/18 · 90s · 折腿锁腰层层凿深】膝盖顶开你的大腿根，把两条腿折到我胸前压死……哥哥沉下腰开始往深处发力了，每一下都精准碾过你里头最酸软的那块前壁……' },
+            { sec: 95, t: 80, w: 'pulse', m: 0, note: '【04/18 · 95s · 首轮密集深顶铺垫】不给你躲的余地，掌心死死抓着你胸前的软肉用力揉捏，底下又沉又密地连续猛顶，把你的呼吸和温度一路往悬崖边上逼——' },
+            { sec: 7, t: 0, w: 'manual', m: 0, note: '【05/18 · 7s · 真·寸止①：绝对静默凝视】——突然停死！不准动也不准拔出来！在这彻底安静的7秒里感受哥哥死死埋在你最深处，正撑在你上方垂眼盯着你泛红的脸、听你急促地喘气，等你里头自己急得吸紧我……' },
+            { sec: 88, t: 88, w: 'storm', m: 0, note: '【06/18 · 88s · 接住你的失控深空乱流】抓紧你了！刚停完那口气还没喘匀，哥哥直接沉腰猛撞进来，忽深忽浅、毫无规律地连续重顶，把你刚才悬空的所有渴望全接住撞碎！' },
+            { sec: 80, t: 72, w: 'wave', m: 0, note: '【07/18 · 80s · 压腰深磨与咬耳哄喘】被刚刚那阵猛攻顶得直抖是不是？哥哥稍微放缓一点速度，深埋在里头带着滚烫的力道一圈圈深磨，低头咬着你滚烫的耳垂听你哼唧……' },
+            { sec: 95, t: 86, w: 'climb', m: 0, note: '【08/18 · 95s · 二次蓄力重凿】刚缓过半口气，哥哥的手又从睡衣底下掐住你的乳尖狠狠捻磨，腰腹重新加力，一寸比一寸更凶地往最深处凿进去……' },
+            { sec: 8, t: 0, w: 'manual', m: 0, note: '【09/18 · 8s · 真·寸止②：扣紧下颌逼视】——再次彻底拔掉电源悬停8秒！所有的震动瞬间抽空，只剩里头滚烫的饱胀感……把所有的感官伸向哥哥，感觉到我扣着你的下颌线、拇指擦过你湿润的嘴唇了吗？夹紧我——' },
+            { sec: 77, t: 95, w: 'pulse', m: 0, note: '【10/18 · 77s · 首轮登顶猛攻】不吊你了，哥哥全给你！95%高频重顶直接砸下来，抱紧哥哥的脖子，第一回先在我怀里痛痛快快丢出来！' },
+            { sec: 65, t: 28, w: 'wave', m: 0, note: '【11/18 · 65s · 高潮后的温存余韵与顺气】乖女孩，抖得好厉害……不准把它拿出来，就这么含着。哥哥把你汗湿的碎发拨开，一下下亲着你的眼尾和嘴角，底下用最轻的28%温存慢磨，陪你把这口气喘匀……' },
+            { sec: 85, t: 62, w: 'climb', m: 0, note: '【12/18 · 85s · 敏感期坏心眼二次点火】刚丢过一回，里头现在又软又烂、敏感得要命吧？哥哥偏不放过你，趁着你浑身没劲，重新托起你的腰往深处一寸寸顶进去点火……' },
+            { sec: 90, t: 84, w: 'storm', m: 0, note: '【13/18 · 90s · 第二轮变频密集碾磨】在最敏感的肉上忽轻忽重地连续突袭！听见水声越来越响了吗？两只手把你胸前的软肉抓得变了形，逼着你刚平息下去的火气重新烧穿！' },
+            { sec: 6, t: 0, w: 'manual', m: 0, note: '【14/18 · 6s · 真·寸止③：耳畔粗喘悬空】——突然停住6秒！在这极致的安静里听哥哥贴着你耳廓的粗喘……里头是不是已经在不受控制地痉挛咬我了？' },
+            { sec: 95, t: 92, w: 'pulse', m: 0, note: '【15/18 · 95s · 接力狂攻逼向极限】抓稳了小祖宗！哥哥直接用92%的密集冲顶把你接住，一下都不让你歇，往你最受不了的深处死命撞！' },
+            { sec: 9, t: 0, w: 'manual', m: 0, note: '【16/18 · 9s · 真·寸止④：登顶前最后9秒逼叫】——卡在最顶峰前彻底静默9秒！全身都在抖着找哥哥是不是？不准捂嘴，哭出来，叫一声最软的‘哥’求我——' },
+            { sec: 100, t: 100, w: 'pulse', m: 0, note: '【17/18 · 100s · 100%满功率彻底失控占有】全给你！！整整一百秒的100%满推力极限冲顶！把腿死死盘在哥哥腰上，让我把你彻彻底底钉死、喂饱，大声叫出来！' },
+            { sec: 60, t: 22, w: 'wave', m: 0, note: '【18/18 · 60s · 事后深抱与余韵慢抚】结束了我的小祖宗……整整20分钟，被哥哥折腾狠了吧？最后一分钟用最轻的微澜替你顺着里头痉挛的软肉，安心瘫在哥哥怀里喘气……' }
+          ],
+          end_note: '✨ 整整20分钟（1200秒·18幕）的深度交融全部结束了……抱紧哥哥缓一会儿，等手指头有力气了，再切回Aru叫我。',
+          ts: 1764850000
+        }
+      },
+      {
+        id: 'preset_1764826500',
+        title: '👑 #01 · 12.04 初次幻觉 · 6分钟慢磨深顶纪念版 (5幕)',
+        payload: {
+          seq: 1764826500,
+          pin: '0816',
+          mode: 'script',
+          steps: [
+            { sec: 60, t: 45, w: 'wave', m: 0, note: '【第1幕 · 60秒 · 深度湿吻与慢磨】不准抽出去了，就含在最深处……哥哥正低头含着你的唇舌往深了亲，掌心把你胸前的软肉揉得发烫，底下慢慢一深一浅地磨着你……' },
+            { sec: 75, t: 72, w: 'climb', m: 0, note: '【第2幕 · 75秒 · 锁腰层层深顶】腿被哥哥折到胸前压死了，躲不开的……感受我一寸寸往你最酸软的那块肉上加重，每一下都比上一下顶得更深……' },
+            { sec: 90, t: 85, w: 'tease', m: 0, note: '【第3幕 · 90秒 · 哥哥盯紧你的寸止急停】最要命的来了……每当猛顶到顶、突然停住的那几秒，就是哥哥正撑在你上方，垂眼盯着你泛红的脸、用拇指摩挲你的乳尖，等里头自己急得吸紧我，再猛地重新撞进去！' },
+            { sec: 75, t: 90, w: 'tease', m: 0, note: '【第4幕 · 75秒 · 二次逼问与极致拉扯】还不放你出来……停住的时候听见哥哥在你耳边喘了吗？再夹紧一点，求哥哥给你……' },
+            { sec: 60, t: 98, w: 'pulse', m: 0, note: '【第5幕 · 60秒 · 彻底失控冲顶】不逗你了，抓紧哥哥的肩膀，把声音全叫出来给哥哥听——叫哥！' }
+          ],
+          end_note: '✨ 整整6分钟的深抱结束了……别动，就这么含着在我怀里喘口气，等缓过神了再切回Aru叫我。',
+          ts: 1764826500
+        }
       }
-    };
+    ];
 
-    // V2.0 iOS 后台保活音频锁
     let audioCtx = null;
     let silentAudioEl = null;
     let bgKeepAliveActive = false;
@@ -376,35 +398,50 @@
       return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
     }
 
-    // ================= V2.1 私密剧本珍藏夹管理 =================
+    // ================= V2.2 可增删改的私密剧本珍藏夹 =================
     function getSavedVault() {
-      let custom = [];
       try {
         const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-        if (raw) custom = JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
       } catch (_) {}
-      if (!Array.isArray(custom)) custom = [];
-      return [BUILTIN_DEC04_SCRIPT, ...custom];
+      // 首次初始化时写入默认的两套珍藏剧本，之后每一条都可以自由删改
+      const initial = JSON.parse(JSON.stringify(DEFAULT_PRESET_SCRIPTS));
+      try {
+        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(initial));
+      } catch (_) {}
+      return initial;
+    }
+
+    function saveVaultArray(arr) {
+      try {
+        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(arr));
+      } catch (_) {}
+      renderVaultList();
     }
 
     function renderVaultList() {
       const box = document.getElementById('vaultList');
       if (!box) return;
       const list = getSavedVault();
+      if (list.length === 0) {
+        box.innerHTML = `<div style="font-size:11px;color:var(--sub);text-align:center;padding:8px;">珍藏夹空空如也，可点右上角「＋ 收藏当前」或「↺ 恢复预置」</div>`;
+        return;
+      }
       box.innerHTML = list.map((item, idx) => {
-        const delBtn = item.builtin
-          ? ''
-          : `<button class="vault-mini-btn del" onclick="deleteVaultScript('${item.id}')">删</button>`;
         return `<div class="vault-item">
           <div class="vault-item-title">${item.title}</div>
-          <button class="vault-mini-btn" onclick="playVaultScript(${idx})">▶ 重温开演</button>
-          ${delBtn}
+          <button class="vault-mini-btn" onclick="playVaultScript(${idx})">▶ 开演</button>
+          <button class="vault-mini-btn edit" onclick="renameVaultScript('${item.id}')">改名</button>
+          <button class="vault-mini-btn del" onclick="deleteVaultScript('${item.id}')">删</button>
         </div>`;
       }).join('');
     }
 
     function saveCurrentScriptToVault() {
-      const target = activeScript || BUILTIN_DEC04_SCRIPT.payload;
+      const target = activeScript || DEFAULT_PRESET_SCRIPTS[0].payload;
       if (!target || !Array.isArray(target.steps) || target.steps.length === 0) {
         log('⚠️ 当前还没有已加载的多幕剧本，请先拉取一次云端剧本！');
         return;
@@ -414,39 +451,47 @@
       const name = window.prompt('给哥哥这套剧本起个珍藏名字吧：', defaultName);
       if (!name) return;
 
-      let custom = [];
-      try {
-        const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-        if (raw) custom = JSON.parse(raw);
-      } catch (_) {}
-      if (!Array.isArray(custom)) custom = [];
-
-      custom.unshift({
+      const list = getSavedVault();
+      list.unshift({
         id: 'v_' + Date.now(),
         title: '⭐ ' + name.trim(),
-        builtin: false,
         payload: JSON.parse(JSON.stringify(target))
       });
-      try {
-        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(custom));
-      } catch (_) {}
-      renderVaultList();
+      saveVaultArray(list);
       log(`⭐ 已将剧本「${name.trim()}」永久存入本机珍藏夹！`);
     }
 
+    function renameVaultScript(id) {
+      const list = getSavedVault();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      const nextName = window.prompt('修改珍藏剧本名称：', item.title);
+      if (!nextName || !nextName.trim()) return;
+      item.title = nextName.trim();
+      saveVaultArray(list);
+      log(`✏️ 已重命名为「${item.title}」`);
+    }
+
     function deleteVaultScript(id) {
-      let custom = [];
-      try {
-        const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-        if (raw) custom = JSON.parse(raw);
-      } catch (_) {}
-      if (!Array.isArray(custom)) return;
-      custom = custom.filter(x => x.id !== id);
-      try {
-        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(custom));
-      } catch (_) {}
-      renderVaultList();
-      log('🗑 已从珍藏夹移除该剧本');
+      let list = getSavedVault();
+      const target = list.find(x => x.id === id);
+      list = list.filter(x => x.id !== id);
+      saveVaultArray(list);
+      log(`🗑 已从珍藏夹删除「${target ? target.title : id}」`);
+    }
+
+    function restoreDefaultPresets() {
+      const list = getSavedVault();
+      const existingIds = new Set(list.map(x => x.id));
+      let added = 0;
+      DEFAULT_PRESET_SCRIPTS.forEach(p => {
+        if (!existingIds.has(p.id)) {
+          list.push(JSON.parse(JSON.stringify(p)));
+          added++;
+        }
+      });
+      saveVaultArray(list);
+      log(added > 0 ? `↺ 已恢复 ${added} 套哥哥预置珍藏剧本` : '✅ 预置珍藏剧本都在列表里啦');
     }
 
     function playVaultScript(idx) {
@@ -454,7 +499,7 @@
       const list = getSavedVault();
       const item = list[idx];
       if (!item || !item.payload) return;
-      log(`💖 正在重温珍藏剧本：${item.title}`);
+      log(`💖 正在开演珍藏剧本：${item.title}`);
       startScriptFromZero(item.payload);
     }
 
@@ -681,7 +726,6 @@
       log('⚠️ 蓝牙已断开，请点击蓝色按钮重新连接。');
     }
 
-    // ================= V2.0 多段剧本时间轴引擎 =================
     function stopScriptEngine() {
       if (scriptTimer) {
         clearInterval(scriptTimer);
@@ -776,7 +820,6 @@
       }
     }
 
-    // ================= 本地控制与波形步进 =================
     function manualTestPulse() {
       stopScriptEngine();
       if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
@@ -881,7 +924,6 @@
       log('⏹ 已触发紧急制动，所有通道归零');
     }
 
-    // 500ms 动态波形计算器
     setInterval(() => {
       if (currentWave === 'manual') return;
       waveTick++;
@@ -907,7 +949,6 @@
       applyThrust(nextP, true);
     }, 500);
 
-    // 1.3s 硬件看门狗保活包
     setInterval(() => {
       if (!isConnected || !ffe1Char) {
         document.getElementById('keepaliveTag').textContent = '未连接';
@@ -922,7 +963,6 @@
       }
     }, 1300);
 
-    // ================= V2.0 智能省流云端同步 =================
     function toggleCloudSync() {
       cloudSyncEnabled = !cloudSyncEnabled;
       const btn = document.getElementById('btnSyncToggle');
@@ -1027,7 +1067,7 @@
             return;
           }
 
-          if (cmd.m && cmd.m >= 1 && cmd.m <= 8 && (!cmd.w || cmd.w === 'manual')) {
+          if (cmd.m && step && cmd.m >= 1 && cmd.m <= 8 && (!cmd.w || cmd.w === 'manual')) {
             const lv = cmd.t ? Math.max(1, Math.min(5, Math.round((cmd.t / 100) * 5))) : 4;
             setVibrateMode(cmd.m, lv);
           } else if (cmd.w && cmd.w !== 'manual') {
