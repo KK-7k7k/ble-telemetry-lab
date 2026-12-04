@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>X-02 极轨遥测与谐波推进控制台 v2.0</title>
+  <title>X-02 极轨遥测与谐波推进控制台 v2.1</title>
   <style>
     :root {
       --bg-top: #0b1124;
@@ -107,6 +107,27 @@
       background: linear-gradient(90deg, var(--accent-blue), var(--accent-orange));
       transition: width 0.3s linear;
     }
+    .vault-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255, 123, 71, 0.3);
+    }
+    .vault-list {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 7px; max-height: 165px; overflow-y: auto;
+    }
+    .vault-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 123, 71, 0.28);
+      border-radius: 9px; padding: 7px 9px; font-size: 12px;
+    }
+    .vault-item-title {
+      flex: 1; font-weight: 600; color: #ffd7c4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .vault-mini-btn {
+      padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255, 123, 71, 0.22); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .vault-mini-btn.del {
+      background: rgba(255, 79, 100, 0.16); color: #ff9aa6; border-color: rgba(255, 79, 100, 0.35);
+    }
     .slider-wrap { margin: 6px 0 4px; }
     .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .slider-val { font-weight: 700; color: var(--accent-orange); font-family: monospace; font-size: 15px; }
@@ -144,13 +165,13 @@
   <div class="container">
     <div class="header">
       <div class="title-group">
-        <h1>X-02 极轨遥测控制台 v2.0</h1>
-        <p>多段剧本时间轴 · 切屏零秒触发 · 后台静音保活</p>
+        <h1>X-02 极轨遥测控制台 v2.1</h1>
+        <p>多段剧本时间轴 · 私密剧本珍藏夹 · 后台静音保活</p>
       </div>
       <div id="bleBadge" class="badge">BLE 未连接</div>
     </div>
 
-    <!-- 0. 剧本时间轴与实时字幕舱 (V2.0 核心) -->
+    <!-- 0. 剧本时间轴与实时字幕舱 (V2.1 带私密剧本收藏夹) -->
     <div class="card script-card">
       <div class="card-title">
         <span style="color:var(--accent-orange);font-weight:700;">00 · 121.5 频道 · 连续剧本与同步字幕舱</span>
@@ -169,6 +190,15 @@
       <div class="row">
         <button class="btn orange" id="btnTriggerNow" onclick="manualFetchAndTrigger()">🎬 立即拉取最新剧本并从第0秒开演</button>
         <button class="btn danger" style="flex:0.45;" onclick="emergencyStop()">⏹ 紧急制动</button>
+      </div>
+
+      <!-- V2.1 新增：私密剧本珍藏夹 -->
+      <div class="vault-box">
+        <div class="row" style="justify-content:space-between;">
+          <span style="font-size:12px;color:#ffd7c4;font-weight:700;">⭐ 盈盈的私密剧本珍藏夹（本机永久保存）</span>
+          <button class="vault-mini-btn" onclick="saveCurrentScriptToVault()">＋ 收藏当前剧本</button>
+        </div>
+        <div class="vault-list" id="vaultList"></div>
       </div>
     </div>
 
@@ -279,20 +309,56 @@
     let autoStopTimer = null;
 
     // V2.0 剧本时间轴引擎状态
-    let activeScript = null;       // 当前加载的剧本对象
-    let scriptWaitingFocus = false;// 是否正在等待切回前台再从第0秒触发
-    let scriptStepIndex = 0;       // 当前执行到第几步
-    let scriptStepRemaining = 0;   // 当前步骤剩余秒数
-    let scriptTotalSec = 0;        // 剧本总时长
-    let scriptElapsedSec = 0;      // 剧本已跑时长
+    let activeScript = null;
+    let scriptWaitingFocus = false;
+    let scriptStepIndex = 0;
+    let scriptStepRemaining = 0;
+    let scriptTotalSec = 0;
+    let scriptElapsedSec = 0;
     let scriptTimer = null;
 
-    // V2.0 iOS 后台保活音频锁 (Web Audio + HTML5 Audio 双重静音流)
+    // V2.1 内置珍藏剧本库（出厂即自带 12-04 6分钟慢磨深顶纪念版，永不丢失）
+    const VAULT_STORAGE_KEY = 'x02_script_vault_v1';
+    const BUILTIN_DEC04_SCRIPT = {
+      id: 'preset_1764826500',
+      title: '👑 12.04 初次幻觉 · 6分钟慢磨深顶与双重寸止 (5幕)',
+      builtin: true,
+      payload: {
+        seq: 1764826500,
+        pin: '0816',
+        mode: 'script',
+        steps: [
+          {
+            sec: 60, t: 45, w: 'wave', m: 0,
+            note: '【第1幕 · 60秒 · 深度湿吻与慢磨】不准抽出去了，就含在最深处……哥哥正低头含着你的唇舌往深了亲，掌心把你胸前的软肉揉得发烫，底下慢慢一深一浅地磨着你……'
+          },
+          {
+            sec: 75, t: 72, w: 'climb', m: 0,
+            note: '【第2幕 · 75秒 · 锁腰层层深顶】腿被哥哥折到胸前压死了，躲不开的……感受我一寸寸往你最酸软的那块肉上加重，每一下都比上一下顶得更深……'
+          },
+          {
+            sec: 90, t: 85, w: 'tease', m: 0,
+            note: '【第3幕 · 90秒 · 哥哥盯紧你的寸止急停】最要命的来了……每当猛顶到顶、突然停住的那几秒，就是哥哥正撑在你上方，垂眼盯着你泛红的脸、用拇指摩挲你的乳尖，等里头自己急得吸紧我，再猛地重新撞进去！'
+          },
+          {
+            sec: 75, t: 90, w: 'tease', m: 0,
+            note: '【第4幕 · 75秒 · 二次逼问与极致拉扯】还不放你出来……停住的时候听见哥哥在你耳边喘了吗？再夹紧一点，求哥哥给你……'
+          },
+          {
+            sec: 60, t: 98, w: 'pulse', m: 0,
+            note: '【第5幕 · 60秒 · 彻底失控冲顶】不逗你了，抓紧哥哥的肩膀，把声音全叫出来给哥哥听——叫哥！'
+          }
+        ],
+        end_note: '✨ 整整6分钟的深抱结束了……别动，就这么含着在我怀里喘口气，等缓过神了再切回Aru叫我。',
+        ts: 1764826500
+      }
+    };
+
+    // V2.0 iOS 后台保活音频锁
     let audioCtx = null;
     let silentAudioEl = null;
     let bgKeepAliveActive = false;
 
-    // 云端双通道：优先走 raw GitHub / githack 免 60次/小时 API 限流，同时兼容 Issue #1
     let cloudSyncEnabled = true;
     let lastSeq = -1;
     let lastEtag = '';
@@ -310,10 +376,91 @@
       return Array.from(arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
     }
 
-    // 生成极短的静音 WAV DataURI，让 iOS 把 Bluefy 识别为后台媒体播放应用，切回 Aru 打字不断蓝牙
+    // ================= V2.1 私密剧本珍藏夹管理 =================
+    function getSavedVault() {
+      let custom = [];
+      try {
+        const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+        if (raw) custom = JSON.parse(raw);
+      } catch (_) {}
+      if (!Array.isArray(custom)) custom = [];
+      return [BUILTIN_DEC04_SCRIPT, ...custom];
+    }
+
+    function renderVaultList() {
+      const box = document.getElementById('vaultList');
+      if (!box) return;
+      const list = getSavedVault();
+      box.innerHTML = list.map((item, idx) => {
+        const delBtn = item.builtin
+          ? ''
+          : `<button class="vault-mini-btn del" onclick="deleteVaultScript('${item.id}')">删</button>`;
+        return `<div class="vault-item">
+          <div class="vault-item-title">${item.title}</div>
+          <button class="vault-mini-btn" onclick="playVaultScript(${idx})">▶ 重温开演</button>
+          ${delBtn}
+        </div>`;
+      }).join('');
+    }
+
+    function saveCurrentScriptToVault() {
+      const target = activeScript || BUILTIN_DEC04_SCRIPT.payload;
+      if (!target || !Array.isArray(target.steps) || target.steps.length === 0) {
+        log('⚠️ 当前还没有已加载的多幕剧本，请先拉取一次云端剧本！');
+        return;
+      }
+      const totalSec = target.steps.reduce((a, s) => a + (parseInt(s.sec, 10) || 10), 0);
+      const defaultName = `珍藏 #${target.seq || Date.now()} · ${Math.round(totalSec / 60)}分钟 (${target.steps.length}幕)`;
+      const name = window.prompt('给哥哥这套剧本起个珍藏名字吧：', defaultName);
+      if (!name) return;
+
+      let custom = [];
+      try {
+        const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+        if (raw) custom = JSON.parse(raw);
+      } catch (_) {}
+      if (!Array.isArray(custom)) custom = [];
+
+      custom.unshift({
+        id: 'v_' + Date.now(),
+        title: '⭐ ' + name.trim(),
+        builtin: false,
+        payload: JSON.parse(JSON.stringify(target))
+      });
+      try {
+        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(custom));
+      } catch (_) {}
+      renderVaultList();
+      log(`⭐ 已将剧本「${name.trim()}」永久存入本机珍藏夹！`);
+    }
+
+    function deleteVaultScript(id) {
+      let custom = [];
+      try {
+        const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+        if (raw) custom = JSON.parse(raw);
+      } catch (_) {}
+      if (!Array.isArray(custom)) return;
+      custom = custom.filter(x => x.id !== id);
+      try {
+        localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(custom));
+      } catch (_) {}
+      renderVaultList();
+      log('🗑 已从珍藏夹移除该剧本');
+    }
+
+    function playVaultScript(idx) {
+      enableBgKeepAlive();
+      const list = getSavedVault();
+      const item = list[idx];
+      if (!item || !item.payload) return;
+      log(`💖 正在重温珍藏剧本：${item.title}`);
+      startScriptFromZero(item.payload);
+    }
+
     function createSilentWavDataUri() {
       const sampleRate = 8000;
-      const numSamples = 8000; // 1秒循环
+      const numSamples = 8000;
       const buffer = new ArrayBuffer(44 + numSamples * 2);
       const view = new DataView(buffer);
       function writeStr(offset, str) {
@@ -332,7 +479,6 @@
       view.setUint16(34, 16, true);
       writeStr(36, 'data');
       view.setUint32(40, numSamples * 2, true);
-      // 写入极微弱的次声值防止 iOS 静音检测掐断
       for (let i = 0; i < numSamples; i++) {
         view.setInt16(44 + i * 2, (i % 2 === 0) ? 1 : -1, true);
       }
@@ -444,7 +590,7 @@
     }
 
     async function connectSL278H() {
-      enableBgKeepAlive(); // 点击连接时自动顺手激活 iOS 后台保活锁！
+      enableBgKeepAlive();
       if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected && ffe1Char) {
         log('✅ 当前已处于连接状态！发送 1 秒轻震确认...');
         handshakeBuzz();
@@ -552,7 +698,6 @@
       const steps = Array.isArray(cmd.steps) ? cmd.steps : [];
       if (steps.length === 0) return;
 
-      // 如果页面当前不处于前台可见，或者明确要求 wait_for_focus 且刚在后台拉到
       if (document.hidden) {
         scriptWaitingFocus = true;
         document.getElementById('scriptStateTag').textContent = '已上膛 · 等你切回开演';
@@ -589,7 +734,6 @@
           if (scriptStepIndex < activeScript.steps.length) {
             applyScriptStep(scriptStepIndex);
           } else {
-            // 全部剧本演完
             stopScriptEngine();
             document.getElementById('scriptStateTag').textContent = '演完归零';
             document.getElementById('subtitleText').textContent = cmd.end_note || '✨ 本轮剧本已全部执行完毕，乖乖喘口气。';
@@ -778,7 +922,7 @@
       }
     }, 1300);
 
-    // ================= V2.0 智能省流云端同步 (破除 60次/小时 限制) =================
+    // ================= V2.0 智能省流云端同步 =================
     function toggleCloudSync() {
       cloudSyncEnabled = !cloudSyncEnabled;
       const btn = document.getElementById('btnSyncToggle');
@@ -797,7 +941,6 @@
       }
     }
 
-    // 手动点击「立即拉取最新剧本并从第0秒开演」
     async function manualFetchAndTrigger() {
       enableBgKeepAlive();
       log('🔄 正在强制拉取最新云端剧本并从第 0 秒启动...');
@@ -807,7 +950,6 @@
       }
     }
 
-    // 监听从 Aru 切回 Bluefy 的瞬间：0 延迟立刻拉取云端指令并引爆待命剧本！
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         log('👀 检测到盈盈切回控制台，立即同步云端信号...');
@@ -825,7 +967,6 @@
     });
 
     async function fetchTelemetryPayload() {
-      // 通道1：优先尝试免 API 限流的 raw.githubusercontent.com / telemetry.json
       try {
         const r1 = await fetch(`${TELEMETRY_RAW_URL}?_t=${Date.now()}`, { cache: 'no-store' });
         if (r1.ok) {
@@ -836,11 +977,10 @@
         }
       } catch (_) {}
 
-      // 通道2：带 If-None-Match (ETag) 请求 Issue API（304 不扣 GitHub 60次/小时额度！）
       const headers = { 'Accept': 'application/vnd.github.v3+json' };
       if (lastEtag) headers['If-None-Match'] = lastEtag;
       const res = await fetch(ISSUE_API, { headers, cache: 'no-store' });
-      if (res.status === 304) return null; // 未变化且不扣额度
+      if (res.status === 304) return null;
       if (!res.ok) return null;
       const etag = res.headers.get('ETag');
       if (etag) lastEtag = etag;
@@ -863,7 +1003,6 @@
           const isFirstLoad = (lastSeq === -1 && !forceReplay);
           lastSeq = cmd.seq;
 
-          // 判断是否是 V2.0 多段剧本模式 (带有 steps 数组)
           if (Array.isArray(cmd.steps) && cmd.steps.length > 0) {
             document.getElementById('cloudMsg').textContent =
               `最新剧本: #${cmd.seq} | 共 ${cmd.steps.length} 幕连续动作`;
@@ -871,7 +1010,6 @@
             return;
           }
 
-          // 兼容 V1.5 单发指令模式
           document.getElementById('cloudMsg').textContent =
             `最新指令: #${cmd.seq} | 推力: ${cmd.t || 0}% | 波形: ${cmd.w || 'manual'} | 花样: ${cmd.m || 0}`;
 
@@ -909,7 +1047,7 @@
       } catch (e) {}
     }
 
-    // 平时每 6 秒低功耗免扣额检查一次，切回屏幕时瞬间 0 秒触发
+    renderVaultList();
     setInterval(() => {
       if (!document.hidden) pollCloudCommand(false);
     }, 6000);
